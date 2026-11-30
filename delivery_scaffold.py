@@ -225,11 +225,12 @@ def print_report(result, label=""):
 def dijkstra(graph, start, goal, cache):
     """
     Uses dijkstra's algorithm to find the shortest path from start to goal.
+    cache should be a set. Pass a new empty set for each graph.
     Returns shortest path traversed.
     """
     visited = set()
 
-
+#TODO: how do we store our graph? Linked list? Tuples of names and paths?
 def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     """
     Produce a delivery plan (see SOLUTION FORMAT above).
