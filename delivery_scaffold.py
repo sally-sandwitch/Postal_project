@@ -222,6 +222,12 @@ def print_report(result, label=""):
 # YOUR WORK STARTS HERE
 # ---------------------------------------------------------------------
 
+def make_pathways_bidirectional(pathways):
+    ways = []
+
+
+    return ways
+
 def dijkstra(graph, start, goal, cache):
     """
     Uses dijkstra's algorithm to find the shortest path from start to goal.
@@ -230,7 +236,7 @@ def dijkstra(graph, start, goal, cache):
     """
     visited = set()
 
-#TODO: how do we store our graph? Linked list? Tuples of names and paths?
+#TODO: how do we store our graph? Linked list? Tuples of names and paths? adjacency list?
 def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     """
     Produce a delivery plan (see SOLUTION FORMAT above).
@@ -242,6 +248,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
       - How will you decide which requests to carry together, given
         the capacity limit?
     """
+    paths = make_pathways_bidirectional(pathways)
     plan = [{"building": "B16", "action": "start"}]
     
 
