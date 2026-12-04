@@ -1,0 +1,20 @@
+Variables that will be used outside functions:
+
+    - weight: so we can measure weight starts at 0
+    - distance: starts at zero used mostly during traversal
+    - time: used for timed pakages and general time taken for traversal
+    - plan[]: the thing that logs what happens (might have to be involved in my pick up thing)
+
+Whats going on? (I keep forgetting things and it's getting worse)
+    Q. what is the priority queue for again?
+        Thoughts) i know it had to do something with packages however
+                the way I am curently making pick up and drop off very diffeently
+
+                Maybe alex can do that since the weight limit is included in whatever i'm doing.
+    A. ????
+
+
+    Q. why is the sause so evil?
+
+    A. evil sause dosen't make sense no more. my brain soup now.
+
