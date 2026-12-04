@@ -227,6 +227,95 @@ def make_pathways_bidirectional(pathways):
 
 
     return ways
+class PriorityQueue:
+    """A MIN-priority queue. Ties are broken by arrival_time.
+    """
+
+    def __init__(self):
+        self.queue = []
+
+    def add(self, name, priority, arrival_time):
+        """Add an element.
+
+        name:  any hashable identifier for the element (e.g. a string)
+        priority:   int, 1-5 (1 = most critical)
+        arrival_time: non-negative int
+        """
+        left = 0
+        right = len(self.queue)
+
+        if len(self.queue) >= 1:
+            inserted = False
+            while (right >= left):
+                mid = left + (right - left) // 2
+                if (self.queue[mid][1] == priority):
+
+                    if self.queue[mid][2] >= arrival_time:
+                        (self.queue.insert
+                         (mid, (name, priority, arrival_time)))
+                        inserted = True
+
+                    elif (self.queue[mid][2] < arrival_time):
+                        (self.queue.insert
+                         (mid + 1, (name, priority, arrival_time)))
+                        inserted = True
+                    break
+
+
+                elif self.queue[mid][1] > priority:
+                    left = mid + 1
+                    (self.queue.insert
+                     (mid, (name, priority, arrival_time)))
+                    print(len(self.queue))
+                    inserted = True
+                    break
+
+
+                else:
+                    right = mid - 1
+
+            if (inserted == False):
+                (self.queue.append
+                 ((name, priority, arrival_time)))
+
+        elif len(self.queue) == 0:
+            self.queue.append((name, priority, arrival_time))
+
+    def pop(self):
+        """Remove and return the (name, priority, arrival_time) of
+		the highest-priority element (lowest priority; ties broken
+		by earliest arrival_time).
+
+		Raise IndexError if the queue is empty.
+		"""
+        if len(self.queue) == 0:
+            raise IndexError("patient queue is empty")
+        else:
+            return self.queue.pop(0)
+
+    def peek(self):
+        """Same answer as pop(), without removing it.
+
+		Raise IndexError if the queue is empty.
+		"""
+        if len(self.queue) == 0:
+            raise IndexError("patient queue is empty")
+        else:
+            return self.queue[0]
+
+
+def is_empty(self):
+    """Return True if there are no elements in the queue."""
+    if len(self.queue) == 0:
+        return True
+    else:
+        return False
+
+
+def __len__(self):
+    """Return the number of elements in the queue."""
+    return len(self.queue)
+
 
 def dijkstra(graph, start, goal, cache):
     """
