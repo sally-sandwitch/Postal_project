@@ -1,10 +1,3 @@
-    #TODO:
-
-
-
-
-
-
     def __init__(self):
         # TODO: pick your internal representation, e.g. self.a = []
         self.patient_queue = []
