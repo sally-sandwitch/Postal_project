@@ -12,6 +12,7 @@ Whats going on? (I keep forgetting things and it's getting worse):
     Q. what is the priority queue for again?
         Thoughts) i know it had to do something with packages however
                 the way I am currently making pick up and drop off very differently
+                Relization) priority que is for deciding which package should be delivered first
 
                 Maybe alex can do that since the weight limit is included in whatever
                 I'm doing.
