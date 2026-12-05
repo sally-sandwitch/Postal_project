@@ -3,6 +3,7 @@ Variables that will be used outside functions:
     - weight: so we can measure weight starts at 0
     - distance: starts at zero used mostly during traversal
     - time: used for timed pakages and general time taken for traversal
+    - package_log: what packages are we carrying and from where to where they need to go
     - plan[]: the thing that logs what happens (might have to be involved in my pick up thing)
 
 Whats going on? (I keep forgetting things and it's getting worse)
@@ -20,6 +21,14 @@ Whats going on? (I keep forgetting things and it's getting worse)
         What even is the sause?
 
     Q. What even is Adriana doing?
-        Thoughts) Adriana Doesn't know anymore, it makes sense and doesn't make sense at the same time
+        Thoughts) Adriana Doesn't know anymore, it makes sense and doesn't
+        make sense at the same time
+
     A. ????
+
+    Q. How do we know we're done?
+
+    A. If deliveries == {} and package_log == {} the return to B16
+       and add {"building": "B16", "action": "end"} to plan
+       anything else?
 
