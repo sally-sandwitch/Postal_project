@@ -42,6 +42,17 @@ def Package_pickup_search(current_building,current_time,weight
                     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
                         deliveries.remove(deliveries[q])
 
+# should be much faster
+def Package_dropoff_search(current_building,current_time,
+                           weight,package_log,plan):# (this might change)
+    # I should probably use time somehow in drop off
 
-def Package_dropoff_search(current_building,current_time,weight
-                          ,deliveries,package_log,plan):
+    for p in range len(package_log):
+        if current_building == package_log[p]["dropoff"]:
+            weight = weight - package_log[p]["size_kg"]
+            plan = plan + {"building": package_log[p]["dropoff"],
+                           "action": "dropoff",
+                           "request_id": package_log[p]["request_id"]}
+            package_log.remove(package_log[p])
+        else:
+            return "No package to dropoff" quit

@@ -6,19 +6,22 @@ Variables that will be used outside functions:
     - package_log: what packages are we carrying and from where to where they need to go
     - plan[]: the thing that logs what happens (might have to be involved in my pick up thing)
 
-Whats going on? (I keep forgetting things and it's getting worse)
+
+Whats going on? (I keep forgetting things and it's getting worse):
+
     Q. what is the priority queue for again?
         Thoughts) i know it had to do something with packages however
-                the way I am curently making pick up and drop off very diffeently
+                the way I am currently making pick up and drop off very differently
 
-                Maybe alex can do that since the weight limit is included in whatever i'm doing.
+                Maybe alex can do that since the weight limit is included in whatever
+                I'm doing.
     A. ????
 
 
-    Q. why is the sause so evil?
+    Q. why is the sauce so evil?
 
-    A. evil sause dosen't make sense no more. my brain soup now.
-        What even is the sause?
+    A. evil sauce doesn't make sense no more. my brain soup now.
+        What even is the sauce?
 
     Q. What even is Adriana doing?
         Thoughts) Adriana Doesn't know anymore, it makes sense and doesn't
@@ -26,7 +29,7 @@ Whats going on? (I keep forgetting things and it's getting worse)
 
     A. ????
 
-    Q. How do we know we're done?
+    Q. How do we know we're done delivering?
 
     A. If deliveries == {} and package_log == {} the return to B16
        and add {"building": "B16", "action": "end"} to plan
