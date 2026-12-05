@@ -41,3 +41,7 @@ def Package_pickup_search(current_building,current_time,weight
                 for q in len(deliveries):
                     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
                         deliveries.remove(deliveries[q])
+
+
+def Package_dropoff_search(current_building,current_time,weight
+                          ,deliveries,package_log,plan):
