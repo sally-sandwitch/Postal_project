@@ -1,18 +1,18 @@
-def delivery_organization(deliveries, deliveries_by_building)
-    deliveries_by_building = {}
+def delivery_organization(deliveries, organized_deliveries):
+    organized_deliveries = {}
 
     for d in deliveries:
         bldg = d["pickup"]
         req_id = d["request_id"]
 
-        if bldg not in  deliveries_by_building:
-            deliveries_by_building[bldg] = {}
+        if bldg not in  organized_deliveries:
+            organized_deliveries[bldg] = {}
 
-        deliveries_by_building[bldg][req_id] = d
+        organized_deliveries[bldg][req_id] = d
 
 
 def Package_pickup_search(current_building, current_time, weight,
-                          deliveries_by_building , package_log, plan, ):
+                          organized_deliveries , package_log, plan, ):
 
     CLD = {} #CLD = Current_Location_Deliveries#
 
@@ -23,17 +23,20 @@ def Package_pickup_search(current_building, current_time, weight,
     NTCLD = {} #NTCLD = Not_Timed_Current_Location_Deliveries#
 
     # are there packages to pick up?
-    if current_building in  deliveries_by_building:
-        CLD = deliveries_by_building[current_building].copy()
+    if current_building in  organized_deliveries:
+        CLD = organized_deliveries[current_building].copy()
+
+    else : quit
 
 
+    # old slower version
     # for p in range len(deliveries):
     #     if current_building == deliveries[p]["pickup"]:
     #         CLD.update(deliveries[p])
     # if CLD == {}: return "No package to pickup" quit
 
     # are any packages timed?
-    for p in range len(CLD):
+    for p in CLD:
         if CLD[p]["window_start_min"] != '':
             TCLD.update(CLD[p])
         else:
@@ -41,26 +44,45 @@ def Package_pickup_search(current_building, current_time, weight,
 
     # are any of the timed packages in the right time frame?
     if TCLD != {}:
-        for p in range len(TCLD):
-            if TCLD[p]["window_start_min"] <= (current_time * 60)
-                and (current_time * 60) <= TCLD[p]["window_end_min"]:(
-                    OTCLD.update(TCLD[p]))
+        for request in TCLD:
+            start_time =TCLD[request]["window_start_min"]
+            end_time = TCLD[request]["window_end_min"]
+            if int(start_time) <= (current_time * 60)
+                and (current_time * 60) <= int(end_time)]:
+                    OTCLD.update(TCLD[request])
 
     # can we pick up any of these timed packages if yes, do it
     if OTCLD != {}:
-        for p in range len(OTCLD):
-            if OTCLD[p]["size_kg"] + weight <= 15:
-                package_log.update(OTCLD[p])
-                weight = weight + OTCLD[p]["size_kg"]
-                plan = plan + {"building": OTCLD[p]["pickup"],
+        for request in OTCLD:
+
+            if OTCLD[request]["size_kg"] + weight <= 15:
+                package_log.update(OTCLD[request])
+
+                weight = weight + OTCLD[request]["size_kg"]
+
+                plan = plan + {"building": OTCLD[request]["pickup"],
                                "action": "pickup",
-                               "request_id": OTCLD[p]["request_id"]}
-                for q in len(deliveries):
-                    if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
-                        deliveries.remove(deliveries[q])
-    else if OTCLD == {}:
-        for p in range len(NTCLD):
-            if NTCLD[p]["priority"] == "high"
+                               "request_id": OTCLD[request]["request_id"]}
+
+                #older slower version
+                # for q in len(deliveries):
+                #     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
+                #         deliveries.remove(deliveries[q])
+
+                del organized_deliveries[ OTCLD[request]["pickup"] ] [ OTCLD[request]["request_id"] ]
+
+    if OTCLD == {}:
+        high = {}
+        normal = {}
+        low ={}
+        for request in NTCLD:
+            if NTCLD[request]["priority"] == "HIGH" :
+                high = high + NTCLD[request]
+            if NTCLD[request]["priority"] == "NORMAL":
+                normal = normal + NTCLD[request]
+            if NTCLD[request]["priority"] == "LOW":
+                low = low + NTCLD[request]
+
 
 
 
@@ -69,12 +91,12 @@ def Package_dropoff_search(current_building,current_time,
                            weight,package_log,plan):# (this might change)
     # I should probably use time somehow in drop off
 
-    for p in range len(package_log):
-        if current_building == package_log[p]["dropoff"]:
-            weight = weight - package_log[p]["size_kg"]
-            plan = plan + {"building": package_log[p]["dropoff"],
+    for request in package_log:
+        if current_building == package_log[request]["dropoff"]:
+            weight = weight - package_log[request]["size_kg"]
+            plan = plan + {"building": current_building,
                            "action": "dropoff",
-                           "request_id": package_log[p]["request_id"]}
-            package_log.remove(package_log[p])
+                           "request_id": package_log[request]["request_id"]}
+            package_log.remove(package_log[request])
         else:
-            return "No package to dropoff" quit
+            quit
