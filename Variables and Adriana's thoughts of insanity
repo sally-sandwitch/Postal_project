@@ -28,11 +28,27 @@ Whats going on? (I keep forgetting things and it's getting worse):
         Thoughts) Adriana Doesn't know anymore, it makes sense and doesn't
         make sense at the same time
 
+        relization) the code i'm doing doesn't prioritize which packages
+         should be delivered first. Which means we would still need a priority queue
+         to specify which of the packages in the package_log are of the highest priority
+         first based on time constraint and then based on priority.
+
     A. ????
+
+    Q. what to do if package log is empty but deliveires isn't?
+        Thoughts) we could have a helper function that takes the csv data and organizes
+                  it into an organized dictionary based on buildings.
+                  That would also shorten the run time of my can packeges be picked up here function
+                  since now i just have to see is there is a section in that dictionary for
+                  that building instead of going through the entirety of deliveries every
+                  single time. plus then we don't have to modify the original data of deliveries
+                  and instead modify the edited data.
+
+   A. should be discussed
 
     Q. How do we know we're done delivering?
 
-    A. If deliveries == {} and package_log == {} the return to B16
+    A. If (deliveries == {} or Organized_deliveries == {}) and package_log == {} the return to B16
        and add {"building": "B16", "action": "end"} to plan
        anything else?
 
