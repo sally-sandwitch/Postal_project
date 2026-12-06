@@ -227,19 +227,19 @@ def make_pathways_bidirectional(pathways):
 
 
     return ways
-class PriorityQueue:
-    """A MIN-priority queue. Ties are broken by arrival_time.
+class MinPriorityQueue:
+    """A MIN-priority queue. Ties are broken by secondary_priority.
     """
-
+    # Thanks Adriana
     def __init__(self):
         self.queue = []
 
-    def add(self, name, priority, arrival_time):
+    def push(self, name, priority, secondary_priority):
         """Add an element.
 
         name:  any hashable identifier for the element (e.g. a string)
         priority:   int, 1-5 (1 = most critical)
-        arrival_time: non-negative int
+        secondary_priority: non-negative int
         """
         left = 0
         right = len(self.queue)
@@ -250,14 +250,14 @@ class PriorityQueue:
                 mid = left + (right - left) // 2
                 if (self.queue[mid][1] == priority):
 
-                    if self.queue[mid][2] >= arrival_time:
+                    if self.queue[mid][2] >= secondary_priority:
                         (self.queue.insert
-                         (mid, (name, priority, arrival_time)))
+                         (mid, (name, priority, secondary_priority)))
                         inserted = True
 
-                    elif (self.queue[mid][2] < arrival_time):
+                    elif (self.queue[mid][2] < secondary_priority):
                         (self.queue.insert
-                         (mid + 1, (name, priority, arrival_time)))
+                         (mid + 1, (name, priority, secondary_priority)))
                         inserted = True
                     break
 
@@ -265,7 +265,7 @@ class PriorityQueue:
                 elif self.queue[mid][1] > priority:
                     left = mid + 1
                     (self.queue.insert
-                     (mid, (name, priority, arrival_time)))
+                     (mid, (name, priority, secondary_priority)))
                     print(len(self.queue))
                     inserted = True
                     break
@@ -276,15 +276,15 @@ class PriorityQueue:
 
             if (inserted == False):
                 (self.queue.append
-                 ((name, priority, arrival_time)))
+                 ((name, priority, secondary_priority)))
 
         elif len(self.queue) == 0:
-            self.queue.append((name, priority, arrival_time))
+            self.queue.append((name, priority, secondary_priority))
 
     def pop(self):
-        """Remove and return the (name, priority, arrival_time) of
+        """Remove and return the (name, priority, secondary_priority) of
 		the highest-priority element (lowest priority; ties broken
-		by earliest arrival_time).
+		by earliest secondary_priority).
 
 		Raise IndexError if the queue is empty.
 		"""
@@ -303,13 +303,12 @@ class PriorityQueue:
         else:
             return self.queue[0]
 
-
-def is_empty(self):
-    """Return True if there are no elements in the queue."""
-    if len(self.queue) == 0:
-        return True
-    else:
-        return False
+    def is_empty(self):
+        """Return True if there are no elements in the queue."""
+        if len(self.queue) == 0:
+            return True
+        else:
+            return False
 
 
 def __len__(self):
@@ -317,15 +316,34 @@ def __len__(self):
     return len(self.queue)
 
 
-def dijkstra(graph, start, goal, cache):
+def dijkstra(graph: list, start: str, goal: str, cache = None):
     """
     Uses dijkstra's algorithm to find the shortest path from start to goal.
-    cache should be a set. Pass a new empty set for each graph.
+    Optional cache argument should be a set. Pass a new empty set for each graph.
     Returns shortest path traversed.
     """
-    visited = set()
+    class Vertex:
+        def __init__(self, name, distance, prev):
+            self.name = name
+            self.distance = distance
+            self.prev = prev
 
-#TODO: how do we store our graph? Linked list? Tuples of names and paths? adjacency list?
+    Q = MinPriorityQueue()
+    verts = []
+    if None == cache:
+        cache = set()
+    source = Vertex(start, 0, None)
+    verts.append(source)
+    Q.push(source, 0, 0)
+    for i in graph:
+        if i[0] != start:
+            pass # this was using the wrong data type, will implement later
+
+
+
+    
+
+#TODO: how do we store our graph? Adjacency dictionary with g[name] = [(vertex,dist,time),...]?
 def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     """
     Produce a delivery plan (see SOLUTION FORMAT above).
