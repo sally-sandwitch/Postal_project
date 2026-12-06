@@ -1,5 +1,18 @@
-def Package_pickup_search(current_building,current_time,weight
-                          ,deliveries,package_log,plan):
+def delivery_organization(deliveries, deliveries_by_building)
+    deliveries_by_building = {}
+
+    for d in deliveries:
+        bldg = d["pickup"]
+        req_id = d["request_id"]
+
+        if bldg not in  deliveries_by_building:
+            deliveries_by_building[bldg] = {}
+
+        deliveries_by_building[bldg][req_id] = d
+
+
+def Package_pickup_search(current_building, current_time, weight,
+                          deliveries_by_building , package_log, plan, ):
 
     CLD = {} #CLD = Current_Location_Deliveries#
 
@@ -10,10 +23,14 @@ def Package_pickup_search(current_building,current_time,weight
     NTCLD = {} #NTCLD = Not_Timed_Current_Location_Deliveries#
 
     # are there packages to pick up?
-    for p in range len(deliveries):
-        if current_building == deliveries[p]["pickup"]:
-            CLD.update(deliveries[p])
-    if CLD == {}: return "No package to pickup" quit
+    if current_building in  deliveries_by_building:
+        CLD = deliveries_by_building[current_building].copy()
+
+
+    # for p in range len(deliveries):
+    #     if current_building == deliveries[p]["pickup"]:
+    #         CLD.update(deliveries[p])
+    # if CLD == {}: return "No package to pickup" quit
 
     # are any packages timed?
     for p in range len(CLD):
@@ -29,7 +46,7 @@ def Package_pickup_search(current_building,current_time,weight
                 and (current_time * 60) <= TCLD[p]["window_end_min"]:(
                     OTCLD.update(TCLD[p]))
 
-    # can we pick up any of these packages if yes, do it
+    # can we pick up any of these timed packages if yes, do it
     if OTCLD != {}:
         for p in range len(OTCLD):
             if OTCLD[p]["size_kg"] + weight <= 15:
@@ -41,8 +58,13 @@ def Package_pickup_search(current_building,current_time,weight
                 for q in len(deliveries):
                     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
                         deliveries.remove(deliveries[q])
+    else if OTCLD == {}:
+        for p in range len(NTCLD):
+            if NTCLD[p]["priority"] == "high"
 
-# should be much faster
+
+
+# should be much faster than pick up
 def Package_dropoff_search(current_building,current_time,
                            weight,package_log,plan):# (this might change)
     # I should probably use time somehow in drop off
