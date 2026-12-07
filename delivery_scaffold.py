@@ -253,18 +253,9 @@ class Path:
         yield 'distance_m', self.distance_m
         yield 'time_s', self.time_s
 
-    def swap_ab(self):
-        """
-        Swaps building a and b. Returns self for chaining.
-        """
-        tmp = self.a
-        self.a = self.b
-        self.b = tmp
-        return self
-
-
 class Building:
-    def __init__(self, bldg_id, name, bldg_type, x_m, y_m, packages: list[Delivery] = [], pathways: list[Path] = []):
+    def __init__(self, bldg_id, name, bldg_type, x_m, y_m, packages: list[Delivery] = [],
+                 pathways: list[Path] = []):
         self.bldg_id = bldg_id
         self.name = name
         self.bldg_type = bldg_type
@@ -293,10 +284,13 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
     for i in pathways:
         path = Path(i['building_a'],i['building_b'],i['distance_m'],i['time_s'])
         r[path.a].pathways.append(path)
-        r[path.b].pathways.append(path.swap_ab())
+        reverse = Path(i['building_b'],i['building_a'],i['distance_m'],i['time_s'])
+        r[path.b].pathways.append(reverse)
     for i in deliveries:
         delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],i['request_id'],i['size_kg'],i['window_end_min'],i['window_start_min'])
-        r[delivery.pickup].packages.append(delivery)
+        bldg = delivery.pickup
+        r[bldg].packages.append(delivery)
+
 
     return r
 
