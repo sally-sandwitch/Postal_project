@@ -222,15 +222,112 @@ def print_report(result, label=""):
 # YOUR WORK STARTS HERE
 # ---------------------------------------------------------------------
 
+class Delivery:
+    def __init__(self, dropoff, pickup, priority, request_id, size_kg, window_end_min, window_start_min):
+        self.dropoff = dropoff
+        self.pickup = pickup
+        self.priority = priority
+        self.request_id = request_id
+        self.size_kg = size_kg
+        self.window_end_min = window_end_min
+        self.window_start_min = window_start_min
+    def __iter__(self):
+        yield 'dropoff', self.dropoff
+        yield 'pickup', self.pickup
+        yield 'priority', self.priority
+        yield 'request_id', self.request_id
+        yield 'size_kg', self.size_kg
+        yield 'window_end_min', self.window_end_min
+        yield 'window_start_min', self.window_start_min
+
+
+class Path:
+    def __init__(self, a, b, distance_m, time_s):
+        self.a = a
+        self.b = b
+        self.distance_m = distance_m
+        self.time_s = time_s
+    def __iter__(self):
+        yield 'a', self.a
+        yield 'b', self.b
+        yield 'distance_m', self.distance_m
+        yield 'time_s', self.time_s
+
+    def swap_ab(self):
+        """
+        Swaps building a and b. Returns self for chaining.
+        """
+        tmp = self.a
+        self.a = self.b
+        self.b = tmp
+        return self
+
+
+class Building:
+    def __init__(self, bldg_id, name, bldg_type, x_m, y_m, packages: list[Delivery] = [], pathways: list[Path] = []):
+        self.bldg_id = bldg_id
+        self.name = name
+        self.bldg_type = bldg_type
+        self.x_m = x_m
+        self.y_m = y_m
+        self.packages = packages
+        self.pathways = pathways
+    def __iter__(self):
+        yield 'bldg_id', self.bldg_id
+        yield 'name', self.name
+        yield 'bldg_type', self.bldg_type
+        yield 'x_m', self.x_m
+        yield 'y_m', self.y_m
+        yield 'packages', self.packages
+        yield 'pathways', self.pathways
+
+
+def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list[dict]) -> dict:
+    """
+    Takes the list of building dicts and pathways dicts and returns a dict of building classes.
+    Also makes pathways bidirectional.
+    """
+    r = dict()
+    for bldg in buildings:
+        r[bldg['building_id']] = Building(bldg['building_id'], bldg['name'], bldg['type'], bldg['x_m'], bldg['y_m'])
+    for i in pathways:
+        path = Path(i['building_a'],i['building_b'],i['distance_m'],i['time_s'])
+        r[path.a].pathways.append(path)
+        r[path.b].pathways.append(path.swap_ab())
+    for i in deliveries:
+        delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],i['request_id'],i['size_kg'],i['window_end_min'],i['window_start_min'])
+        r[delivery.pickup].packages.append(delivery)
+
+    return r
+
+
 def dijkstra(graph, start, goal, cache):
     """
     Uses dijkstra's algorithm to find the shortest path from start to goal.
     cache should be a set. Pass a new empty set for each graph.
     Returns shortest path traversed.
     """
-    visited = set()
+    pass
 
-#TODO: how do we store our graph? Linked list? Tuples of names and paths?
+def dfs(paths, start, goal):
+    visited = set()
+    def dfs_r(g, v, visited, goal):
+        visited.add(v)
+        for u in g[v].pathways:
+            if u.b not in visited:
+                if u.b == goal:
+                    return [u.b]
+                r = dfs_r(g, u.b, visited, goal)
+                if None != r:
+                    return r.append(u.b)
+            return None
+        return None
+
+    return dfs_r(paths,start,visited,goal)
+
+
+
+# if at a building with no packages: run dfs and go to the first building with a package
 def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     """
     Produce a delivery plan (see SOLUTION FORMAT above).
@@ -242,19 +339,27 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
       - How will you decide which requests to carry together, given
         the capacity limit?
     """
+    bldgs = make_buildings(buildings, pathways, deliveries)
     plan = [{"building": "B16", "action": "start"}]
-    
+
+    print(dfs(bldgs,"B16","B10"))
 
 
 
-    raise NotImplementedError("Design and implement your solver here.")
+    # raise NotImplementedError("Design and implement your solver here.")
     return plan
 
 if __name__ == "__main__":
-    buildings, pathways, deliveries = load_data()
+    if False:
+        buildings, pathways, deliveries = load_data()
 
-    for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
-        subset = deliveries[:n]
-        plan = solve(buildings, pathways, subset)
-        result = check_solution(buildings, pathways, subset, plan)
-        print_report(result, label=f"{label} (n={n})")
+        for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
+            subset = deliveries[:n]
+            plan = solve(buildings, pathways, subset)
+            result = check_solution(buildings, pathways, subset, plan)
+            print_report(result, label=f"{label} (n={n})")
+    else:
+        buildings, pathways, deliveries = load_data()
+
+        plan = solve(buildings, pathways, deliveries)
+        print(plan)
