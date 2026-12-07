@@ -71,7 +71,8 @@ def Package_pickup_search(current_building, current_time, weight,
                 #     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
                 #         deliveries.remove(deliveries[q])
 
-                del organized_deliveries[ OTCLD[request]["pickup"] ] [ OTCLD[request]["request_id"] ]
+                del organized_deliveries [ [ OTCLD[request]["pickup"] ]
+                                           [ OTCLD[request]["request_id"] ] ]
 
     if OTCLD == {}:
         high = {}
@@ -95,7 +96,8 @@ def Package_pickup_search(current_building, current_time, weight,
                                   "action": "pickup",
                                   "request_id": high[request]["request_id"]} )
 
-                    del organized_deliveries[high[request]["pickup"]][high[request]["request_id"]]
+                    del organized_deliveries[ [ high[request]["pickup"] ]
+                                            [ high[request]["request_id"] ] ]
 
         elif norm != {}:
             for request in norm:
@@ -106,7 +108,8 @@ def Package_pickup_search(current_building, current_time, weight,
                     plan.append({"building": norm[request]["pickup"],
                                  "action": "pickup",
                                  "request_id": norm[request]["request_id"]})
-                    del organized_deliveries[norm[request]["pickup"]] [norm[request]["request_id"]]
+                    del organized_deliveries[ [norm[request]["pickup"]]
+                                             [norm[request]["request_id"]] ]
 
         elif low != {}:
             for request in low:
@@ -117,7 +120,9 @@ def Package_pickup_search(current_building, current_time, weight,
                     plan.append({"building": low[request]["pickup"],
                                  "action": "pickup",
                                  "request_id": low[request]["request_id"]})
-                    del organized_deliveries[low[request]["pickup"]]
+                    del organized_deliveries[[low[request]["pickup"]]
+                                             [low[request]["request_id"]]]
+
 
 
             # should be much faster than pick up
