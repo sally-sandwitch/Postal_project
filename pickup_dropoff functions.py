@@ -9,6 +9,7 @@ def delivery_organization(deliveries, organized_deliveries):
             organized_deliveries[bldg] = {}
 
         organized_deliveries[bldg][req_id] = d
+        # O(n deliveries)
 
 
 def Package_pickup_search(current_building, current_time, weight,
@@ -45,9 +46,11 @@ def Package_pickup_search(current_building, current_time, weight,
     # are any of the timed packages in the right time frame?
     if TCLD != {}:
         for request in TCLD:
-            start_time =TCLD[request]["window_start_min"]
+            start_time = TCLD[request]["window_start_min"]
             end_time = TCLD[request]["window_end_min"]
-            if int(start_time) <= (current_time * 60) and (current_time * 60) <= int(end_time):
+
+            if (int(start_time) <= (current_time * 60)
+                    and (current_time * 60) <= int(end_time)):
                     OTCLD.update(TCLD[request])
 
     # can we pick up any of these timed packages if yes, do it
@@ -59,9 +62,9 @@ def Package_pickup_search(current_building, current_time, weight,
 
                 weight = weight + OTCLD[request]["size_kg"]
 
-                plan = plan + {"building": OTCLD[request]["pickup"],
+                plan.append( {"building": OTCLD[request]["pickup"],
                                "action": "pickup",
-                               "request_id": OTCLD[request]["request_id"]}
+                               "request_id": OTCLD[request]["request_id"]} )
 
                 #older slower version
                 # for q in len(deliveries):
@@ -72,13 +75,13 @@ def Package_pickup_search(current_building, current_time, weight,
 
     if OTCLD == {}:
         high = {}
-        normal = {}
+        norm = {}
         low ={}
         for request in NTCLD:
             if NTCLD[request]["priority"] == "HIGH" :
                 high.update(NTCLD[request])
             if NTCLD[request]["priority"] == "NORMAL":
-                normal.update(NTCLD[request])
+                norm.update(NTCLD[request])
             if NTCLD[request]["priority"] == "LOW":
                 low.update(NTCLD[request])
 
@@ -88,18 +91,22 @@ def Package_pickup_search(current_building, current_time, weight,
                     package_log.update(high[request])
                     weight = weight + high[request]["size_kg"]
 
-                    plan = plan + {"building": high[request]["pickup"], "action": "pickup", "request_id": high[request]["request_id"]}
+                    plan.append( {"building": high[request]["pickup"],
+                                  "action": "pickup",
+                                  "request_id": high[request]["request_id"]} )
 
                     del organized_deliveries[high[request]["pickup"]][high[request]["request_id"]]
 
-        elif normal != {}:
-            for request in normal:
-                if normal[request]["size_kg"] + weight <= 15:
-                    package_log.update(normal[request])
-                    weight = weight + normal[request]["size_kg"]
+        elif norm != {}:
+            for request in norm:
+                if norm[request]["size_kg"] + weight <= 15:
+                    package_log.update(norm[request])
+                    weight = weight + norm[request]["size_kg"]
 
-                    plan = plan + {"building": normal[request]["pickup"],"action": "pickup","request_id": normal[request]["request_id"]}
-                    del organized_deliveries[normal[request]["pickup"]][normal[request]["request_id"]]
+                    plan.append({"building": norm[request]["pickup"],
+                                 "action": "pickup",
+                                 "request_id": norm[request]["request_id"]})
+                    del organized_deliveries[norm[request]["pickup"]] [norm[request]["request_id"]]
 
         elif low != {}:
             for request in low:
@@ -107,7 +114,9 @@ def Package_pickup_search(current_building, current_time, weight,
                     package_log.update(low[request])
                     weight = weight + low[request]["size_kg"]
 
-                    plan = plan + {"building": low[request]["pickup"],"action": "pickup","request_id": low[request]["request_id"]}
+                    plan.append({"building": low[request]["pickup"],
+                                 "action": "pickup",
+                                 "request_id": low[request]["request_id"]})
                     del organized_deliveries[low[request]["pickup"]]
 
 
@@ -119,9 +128,9 @@ def Package_dropoff_search(current_building,current_time,
     for request in package_log:
         if current_building == package_log[request]["dropoff"]:
             weight = weight - package_log[request]["size_kg"]
-            plan = plan + {"building": current_building,
-                           "action": "dropoff",
-                           "request_id": package_log[request]["request_id"]}
+            plan.append({"building": current_building,
+                         "action": "dropoff",
+                         "request_id": package_log[request]["request_id"]})
             package_log.remove(package_log[request])
         else:
             quit
