@@ -231,14 +231,6 @@ class Delivery:
         self.size_kg = size_kg
         self.window_end_min = window_end_min
         self.window_start_min = window_start_min
-    def __iter__(self):
-        yield 'dropoff', self.dropoff
-        yield 'pickup', self.pickup
-        yield 'priority', self.priority
-        yield 'request_id', self.request_id
-        yield 'size_kg', self.size_kg
-        yield 'window_end_min', self.window_end_min
-        yield 'window_start_min', self.window_start_min
 
 
 class Path:
@@ -247,11 +239,6 @@ class Path:
         self.b = b
         self.distance_m = distance_m
         self.time_s = time_s
-    def __iter__(self):
-        yield 'a', self.a
-        yield 'b', self.b
-        yield 'distance_m', self.distance_m
-        yield 'time_s', self.time_s
 
 class Building:
     def __init__(self, bldg_id, name, bldg_type, x_m, y_m, packages: list[Delivery] = [],
@@ -263,14 +250,6 @@ class Building:
         self.y_m = y_m
         self.packages = packages
         self.pathways = pathways
-    def __iter__(self):
-        yield 'bldg_id', self.bldg_id
-        yield 'name', self.name
-        yield 'bldg_type', self.bldg_type
-        yield 'x_m', self.x_m
-        yield 'y_m', self.y_m
-        yield 'packages', self.packages
-        yield 'pathways', self.pathways
 
 
 def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list[dict]) -> dict:
