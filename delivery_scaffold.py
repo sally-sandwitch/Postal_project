@@ -289,7 +289,7 @@ def dijkstra(graph, start, goal, cache):
     cache should be a set. Pass a new empty set for each graph.
     Returns shortest path traversed.
     """
-    pass
+
 
 def dfs(buildings:dict[Building], start: str, goal: str) -> list[str]:
     """
@@ -300,13 +300,15 @@ def dfs(buildings:dict[Building], start: str, goal: str) -> list[str]:
     def dfs_r(g, v, visited, goal):
         visited.add(v)
         for u in g[v].pathways:
-            if u.b not in visited:
-                if u.b == goal:
-                    return [u.b]
-                r = dfs_r(g, u.b, visited, goal)
+            b = u.b
+            if b not in visited:
+                if b == goal:
+                    return [b]
+                r = dfs_r(g, b, visited, goal)
                 if None != r:
-                    return r.append(u.b)
-            return None
+                    r.append(b)
+                    return r
+                return None
         return None
 
     return dfs_r(buildings, start, visited, goal)
