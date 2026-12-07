@@ -1,3 +1,5 @@
+
+
 def delivery_organization(deliveries, organized_deliveries):
     organized_deliveries = {}
 
@@ -47,8 +49,7 @@ def Package_pickup_search(current_building, current_time, weight,
         for request in TCLD:
             start_time =TCLD[request]["window_start_min"]
             end_time = TCLD[request]["window_end_min"]
-            if int(start_time) <= (current_time * 60)
-                and (current_time * 60) <= int(end_time)]:
+            if int(start_time) <= (current_time * 60) and (current_time * 60) <= int(end_time):
                     OTCLD.update(TCLD[request])
 
     # can we pick up any of these timed packages if yes, do it
@@ -83,10 +84,36 @@ def Package_pickup_search(current_building, current_time, weight,
             if NTCLD[request]["priority"] == "LOW":
                 low = low + NTCLD[request]
 
+        if high != {}:
+            for request in high:
+                if high[request]["size_kg"] + weight <= 15:
+                    package_log.update(high[request])
+                    weight = weight + high[request]["size_kg"]
+
+                    plan = plan + {"building": high[request]["pickup"], "action": "pickup", "request_id": high[request]["request_id"]}
+
+                    del organized_deliveries[high[request]["pickup"]][high[request]["request_id"]]
+
+        elif normal != {}:
+            for request in normal:
+                if normal[request]["size_kg"] + weight <= 15:
+                    package_log.update(normal[request])
+                    weight = weight + normal[request]["size_kg"]
+
+                    plan = plan + {"building": normal[request]["pickup"],"action": "pickup","request_id": normal[request]["request_id"]}
+                    del organized_deliveries[normal[request]["pickup"]][normal[request]["request_id"]]
+
+        elif low != {}:
+            for request in low:
+                if low[request]["size_kg"] + weight <= 15:
+                    package_log.update(low[request])
+                    weight = weight + low[request]["size_kg"]
+
+                    plan = plan + {"building": low[request]["pickup"],"action": "pickup","request_id": low[request]["request_id"]}
+                    del organized_deliveries[low[request]["pickup"]]
 
 
-
-# should be much faster than pick up
+            # should be much faster than pick up
 def Package_dropoff_search(current_building,current_time,
                            weight,package_log,plan):# (this might change)
     # I should probably use time somehow in drop off

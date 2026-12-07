@@ -253,6 +253,8 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 if __name__ == "__main__":
     buildings, pathways, deliveries = load_data()
 
+    print(pathways)
+
     for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
         subset = deliveries[:n]
         plan = solve(buildings, pathways, subset)
