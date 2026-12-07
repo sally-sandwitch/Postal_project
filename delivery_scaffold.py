@@ -257,7 +257,6 @@ if __name__ == "__main__":
     print(deliveries)
 
     organized_deliveries = {}
-    organized_buldings = {}
 
     for d in deliveries:
         bldg = d["pickup"]
@@ -267,16 +266,7 @@ if __name__ == "__main__":
            organized_deliveries[bldg] = {}
            organized_deliveries[bldg][req_id] = d
 
-    for d in buildings:
-        bldg = d["building_a"]
-        bldg_b = d["building_b"]
-
-        if bldg not in organized_buildings:
-            organized_deliveries[bldg] = {}
-            organized_deliveries[bldg]["building_b"] = d
-
     print(organized_deliveries)
-    print(organized_buldings)
 
     for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
         subset = deliveries[:n]
