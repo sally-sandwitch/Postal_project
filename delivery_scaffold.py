@@ -290,8 +290,7 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
         delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],i['request_id'],i['size_kg'],i['window_end_min'],i['window_start_min'])
         bldg = delivery.pickup
         r[bldg].packages.append(delivery)
-
-
+        #TODO: fix this putting each package in every building at once. (pathways has a similar issue)
     return r
 
 
