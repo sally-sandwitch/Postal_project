@@ -1,0 +1,57 @@
+Variables that will be used outside functions:
+
+    - weight : so we can measure weight starts at 0
+    - distance : starts at zero used mostly during traversal
+    - time : used for timed pakages and general time taken for traversal
+    - package_log{} : what packages are we carrying and from where to where they need to go
+    - plan{} : the thing that logs what happens (might have to be involved in my pick up thing)
+    - deliveries_by_building{} : organized nested dictionary based on buildings and request id.
+                                (should make life a bit easier [maybe])
+    -
+
+
+Whats going on? (I keep forgetting things and it's getting worse):
+
+    Q. what is the priority queue for again?
+        Thoughts) i know it had to do something with packages however
+                the way I am currently making pick up and drop off very differently
+                Relization) priority que is for deciding which package should be delivered first
+
+                Maybe alex can do that since the weight limit is included in whatever
+                I'm doing.
+    A. ????
+
+
+    Q. why is the sauce so evil?
+
+    A. evil sauce doesn't make sense no more. my brain soup now.
+        What even is the sauce?
+
+    Q. What even is Adriana doing?
+        Thoughts) Adriana Doesn't know anymore, it makes sense and doesn't
+        make sense at the same time
+
+        relization) the code i'm doing doesn't prioritize which packages
+         should be delivered first. Which means we would still need a priority queue
+         to specify which of the packages in the package_log are of the highest priority
+         first based on time constraint and then based on priority.
+
+    A. ????
+
+    Q. what to do if package log is empty but deliveires isn't?
+        Thoughts) we could have a helper function that takes the csv data and organizes
+                  it into an organized dictionary based on buildings.
+                  That would also shorten the run time of my can packeges be picked up here function
+                  since now i just have to see is there is a section in that dictionary for
+                  that building instead of going through the entirety of deliveries every
+                  single time. plus then we don't have to modify the original data of deliveries
+                  and instead modify the edited data.
+
+   A. should be discussed
+
+    Q. How do we know we're done delivering?
+
+    A. If (deliveries == {} or Organized_deliveries == {}) and package_log == {} the return to B16
+       and add {"building": "B16", "action": "end"} to plan
+       anything else?
+

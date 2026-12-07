@@ -350,16 +350,25 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     return plan
 
 if __name__ == "__main__":
-    if False:
-        buildings, pathways, deliveries = load_data()
+    buildings, pathways, deliveries = load_data()
 
-        for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
-            subset = deliveries[:n]
-            plan = solve(buildings, pathways, subset)
-            result = check_solution(buildings, pathways, subset, plan)
-            print_report(result, label=f"{label} (n={n})")
-    else:
-        buildings, pathways, deliveries = load_data()
+    print(pathways)
+    print(deliveries)
 
-        plan = solve(buildings, pathways, deliveries)
-        print(plan)
+    organized_deliveries = {}
+
+    for d in deliveries:
+        bldg = d["pickup"]
+        req_id = d["request_id"]
+
+        if bldg not in organized_deliveries:
+           organized_deliveries[bldg] = {}
+           organized_deliveries[bldg][req_id] = d
+
+    print(organized_deliveries)
+
+    for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
+        subset = deliveries[:n]
+        plan = solve(buildings, pathways, subset)
+        result = check_solution(buildings, pathways, subset, plan)
+        print_report(result, label=f"{label} (n={n})")
