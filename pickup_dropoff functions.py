@@ -57,7 +57,7 @@ def Package_pickup_search(current_building, current_time, weight,
     if OTCLD != {}:
         for request in OTCLD:
 
-            if OTCLD[request]["size_kg"] + weight <= 15:
+            if OTCLD[request]["size_kg"] + weight <= ( 15 + (1e-9)):
                 package_log.update(OTCLD[request])
 
                 weight = weight + OTCLD[request]["size_kg"]
@@ -71,7 +71,8 @@ def Package_pickup_search(current_building, current_time, weight,
                 #     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
                 #         deliveries.remove(deliveries[q])
 
-                del organized_deliveries[ OTCLD[request]["pickup"] ] [ OTCLD[request]["request_id"] ]
+                del organized_deliveries [ [ OTCLD[request]["pickup"] ]
+                                           [ OTCLD[request]["request_id"] ] ]
 
     if OTCLD == {}:
         high = {}
@@ -87,7 +88,7 @@ def Package_pickup_search(current_building, current_time, weight,
 
         if high != {}:
             for request in high:
-                if high[request]["size_kg"] + weight <= 15:
+                if high[request]["size_kg"] + weight <= ( 15 + (1e-9)):
                     package_log.update(high[request])
                     weight = weight + high[request]["size_kg"]
 
@@ -95,29 +96,33 @@ def Package_pickup_search(current_building, current_time, weight,
                                   "action": "pickup",
                                   "request_id": high[request]["request_id"]} )
 
-                    del organized_deliveries[high[request]["pickup"]][high[request]["request_id"]]
+                    del organized_deliveries[ [ high[request]["pickup"] ]
+                                            [ high[request]["request_id"] ] ]
 
         elif norm != {}:
             for request in norm:
-                if norm[request]["size_kg"] + weight <= 15:
+                if norm[request]["size_kg"] + weight <= ( 15 + (1e-9)):
                     package_log.update(norm[request])
                     weight = weight + norm[request]["size_kg"]
 
                     plan.append({"building": norm[request]["pickup"],
                                  "action": "pickup",
                                  "request_id": norm[request]["request_id"]})
-                    del organized_deliveries[norm[request]["pickup"]] [norm[request]["request_id"]]
+                    del organized_deliveries[ [norm[request]["pickup"]]
+                                             [norm[request]["request_id"]] ]
 
         elif low != {}:
             for request in low:
-                if low[request]["size_kg"] + weight <= 15:
+                if low[request]["size_kg"] + weight <= ( 15 + (1e-9)):
                     package_log.update(low[request])
                     weight = weight + low[request]["size_kg"]
 
                     plan.append({"building": low[request]["pickup"],
                                  "action": "pickup",
                                  "request_id": low[request]["request_id"]})
-                    del organized_deliveries[low[request]["pickup"]]
+                    del organized_deliveries[[low[request]["pickup"]]
+                                             [low[request]["request_id"]]]
+
 
 
             # should be much faster than pick up
