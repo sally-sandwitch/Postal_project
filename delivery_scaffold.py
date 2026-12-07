@@ -248,8 +248,14 @@ class Building:
         self.bldg_type = bldg_type
         self.x_m = x_m
         self.y_m = y_m
-        self.packages = packages
-        self.pathways = pathways
+        if packages:
+            self.packages = packages
+        else:
+            self.packages = []
+        if pathways:
+            self.pathways = pathways
+        else:
+            self.pathways = []
 
 
 def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list[dict]) -> dict:
@@ -259,17 +265,21 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
     """
     r = dict()
     for bldg in buildings:
-        r[bldg['building_id']] = Building(bldg['building_id'], bldg['name'], bldg['type'], bldg['x_m'], bldg['y_m'])
+        r[bldg['building_id']] = Building(bldg['building_id'], bldg['name'], bldg['type'],
+                                          bldg['x_m'], bldg['y_m'])
+
     for i in pathways:
         path = Path(i['building_a'],i['building_b'],i['distance_m'],i['time_s'])
         r[path.a].pathways.append(path)
         reverse = Path(i['building_b'],i['building_a'],i['distance_m'],i['time_s'])
         r[path.b].pathways.append(reverse)
+
     for i in deliveries:
-        delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],i['request_id'],i['size_kg'],i['window_end_min'],i['window_start_min'])
+        delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],i['request_id'],i['size_kg'],
+                            i['window_end_min'],i['window_start_min'])
         bldg = delivery.pickup
         r[bldg].packages.append(delivery)
-        #TODO: fix this putting each package in every building at once. (pathways has a similar issue)
+
     return r
 
 
@@ -281,7 +291,11 @@ def dijkstra(graph, start, goal, cache):
     """
     pass
 
-def dfs(paths, start, goal):
+def dfs(buildings:dict[Building], start: str, goal: str) -> list[str]:
+    """
+    Run a depth-first search on a dict of Buildings from start until goal.
+    Returns a list of building IDs on the found path from goal to start.
+    """
     visited = set()
     def dfs_r(g, v, visited, goal):
         visited.add(v)
@@ -295,7 +309,7 @@ def dfs(paths, start, goal):
             return None
         return None
 
-    return dfs_r(paths,start,visited,goal)
+    return dfs_r(buildings, start, visited, goal)
 
 
 
