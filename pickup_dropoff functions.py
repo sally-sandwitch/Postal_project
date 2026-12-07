@@ -13,7 +13,7 @@ def delivery_organization(deliveries, organized_deliveries):
 
 
 def Package_pickup_search(current_building, current_time, weight,
-                          organized_deliveries , package_log, plan, ):
+                          organized_deliveries, Backpack, plan, ):
 
     CLD = {} #CLD = Current_Location_Deliveries#
 
@@ -58,7 +58,7 @@ def Package_pickup_search(current_building, current_time, weight,
         for request in OTCLD:
 
             if OTCLD[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                package_log.update(OTCLD[request])
+                Backpack.update(OTCLD[request])
 
                 weight = weight + OTCLD[request]["size_kg"]
 
@@ -89,7 +89,7 @@ def Package_pickup_search(current_building, current_time, weight,
         if high != {}:
             for request in high:
                 if high[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                    package_log.update(high[request])
+                    Backpack.update(high[request])
                     weight = weight + high[request]["size_kg"]
 
                     plan.append( {"building": high[request]["pickup"],
@@ -102,7 +102,7 @@ def Package_pickup_search(current_building, current_time, weight,
         elif norm != {}:
             for request in norm:
                 if norm[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                    package_log.update(norm[request])
+                    Backpack.update(norm[request])
                     weight = weight + norm[request]["size_kg"]
 
                     plan.append({"building": norm[request]["pickup"],
@@ -114,7 +114,7 @@ def Package_pickup_search(current_building, current_time, weight,
         elif low != {}:
             for request in low:
                 if low[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                    package_log.update(low[request])
+                    Backpack.update(low[request])
                     weight = weight + low[request]["size_kg"]
 
                     plan.append({"building": low[request]["pickup"],

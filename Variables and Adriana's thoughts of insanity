@@ -3,7 +3,7 @@ Variables that will be used outside functions:
     - weight : so we can measure weight starts at 0
     - distance : starts at zero used mostly during traversal
     - time : used for timed pakages and general time taken for traversal
-    - package_log{} : what packages are we carrying and from where to where they need to go
+    - Backpack {} : what packages are we carrying and from where to where they need to go
     - plan{} : the thing that logs what happens (might have to be involved in my pick up thing)
     - deliveries_by_building{} : organized nested dictionary based on buildings and request id.
                                 (should make life a bit easier [maybe])
