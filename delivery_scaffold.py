@@ -295,7 +295,13 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
         r[path.a].pathways.append(path)
         r[path.b].pathways.append(path.swap_ab())
     for i in deliveries:
-        delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],i['request_id'],i['size_kg'],i['window_end_min'],i['window_start_min'])
+        delivery = Delivery(i['dropoff'],i['pickup'],i['priority'],
+                            i['request_id'],i['size_kg'],i['window_end_min'],i['window_start_min'])
+        print(i['pickup'])
+        print(delivery)
+        print(delivery.pickup)
+        print(r[delivery.pickup])
+        print(r[delivery.pickup].packages)
         r[delivery.pickup].packages.append(delivery)
 
     return r
