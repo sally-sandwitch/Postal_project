@@ -1,5 +1,3 @@
-
-
 def delivery_organization(deliveries, organized_deliveries):
     organized_deliveries = {}
 
@@ -78,11 +76,11 @@ def Package_pickup_search(current_building, current_time, weight,
         low ={}
         for request in NTCLD:
             if NTCLD[request]["priority"] == "HIGH" :
-                high = high + NTCLD[request]
+                high.update(NTCLD[request])
             if NTCLD[request]["priority"] == "NORMAL":
-                normal = normal + NTCLD[request]
+                normal.update(NTCLD[request])
             if NTCLD[request]["priority"] == "LOW":
-                low = low + NTCLD[request]
+                low.update(NTCLD[request])
 
         if high != {}:
             for request in high:
