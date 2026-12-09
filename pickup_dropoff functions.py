@@ -13,7 +13,7 @@ def delivery_organization(deliveries, organized_deliveries):
 
 
 def package_pickup_search(current_building, current_time, weight,
-                          organized_deliveries, backpack, plan, ):
+                          organized_deliveries, backpack, plan):
 
     CLD = {} #CLD = Current_Location_Deliveries#
 
@@ -29,13 +29,6 @@ def package_pickup_search(current_building, current_time, weight,
 
     else:
         quit()
-
-
-    # old slower version
-    # for p in range len(deliveries):
-    #     if current_building == deliveries[p]["pickup"]:
-    #         CLD.update(deliveries[p])
-    # if CLD == {}: return "No package to pickup" quit
 
     # are any packages timed?
     for p in CLD:
@@ -68,11 +61,6 @@ def package_pickup_search(current_building, current_time, weight,
                 plan.append( {"building": OTCLD[request]["pickup"],
                                "action": "pickup",
                                "request_id": OTCLD[request]["request_id"]} )
-
-                #older slower version
-                # for q in len(deliveries):
-                #     if deliveries[q]["request_id"] == OTCLD[p]["request_id"]:
-                #         deliveries.remove(deliveries[q])
 
                 del organized_deliveries [ [ OTCLD[request]["pickup"] ]
                                            [ OTCLD[request]["request_id"] ] ]
@@ -129,8 +117,7 @@ def package_pickup_search(current_building, current_time, weight,
 
 
             # should be much faster than pick up
-def package_dropoff_search(current_building,
-                           weight, backpack, plan):# (this might change)
+def package_dropoff_search(current_building,weight, backpack, plan):
     # I should probably use time somehow in drop off
 
     for request in backpack:

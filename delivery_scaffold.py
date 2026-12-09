@@ -353,7 +353,138 @@ def dfs(buildings:dict[Building], start: str, goal: str) -> tuple[list, str, str
     trip.append(start)
     return trip, dist, time
 
+def delivery_organization(deliveries):
+    organized_deliveries = {}
 
+    for d in deliveries:
+        bldg = d["pickup"]
+        req_id = d["request_id"]
+
+        if bldg not in organized_deliveries:
+            organized_deliveries[bldg] = {}
+
+        organized_deliveries[bldg][req_id] = d
+        # O(n deliveries)
+
+    return organized_deliveries
+
+def package_pickup_search(current_building, current_time, weight,
+                          organized_deliveries, backpack, plan):
+
+    CLD = {} #CLD = Current_Location_Deliveries#
+
+    TCLD = {} #TCLD = Timed_Current_Location_Deliveries#
+
+    OTCLD = {} #OTCLD = Open_Timed_Current_Location_Deliveries#
+
+    NTCLD = {} #NTCLD = Not_Timed_Current_Location_Deliveries#
+
+    # are there packages to pick up?
+    if current_building in organized_deliveries:
+        CLD = organized_deliveries[current_building].copy()
+
+    else:
+        quit()
+
+    # are any packages timed?
+    for p in CLD:
+        if CLD[p]["window_start_min"] != '':
+            TCLD.update(CLD[p])
+        else:
+            NTCLD.update(CLD[p])
+
+    # are any of the timed packages in the right time frame?
+    if TCLD != {}:
+        for request in TCLD:
+            start_time = TCLD[request]["window_start_min"]
+            end_time = TCLD[request]["window_end_min"]
+            start_time = int(start_time)
+            end_time = int(end_time)
+
+            if (start_time <= current_time * 60
+                    and current_time * 60 <= end_time):
+                    OTCLD.update(TCLD[request])
+
+    # can we pick up any of these timed packages if yes, do it
+    if OTCLD != {}:
+        for request in OTCLD:
+
+            if OTCLD[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                backpack.update(OTCLD[request])
+
+                weight = weight + OTCLD[request]["size_kg"]
+
+                plan.append( {"building": OTCLD[request]["pickup"],
+                               "action": "pickup",
+                               "request_id": OTCLD[request]["request_id"]} )
+
+                del organized_deliveries [ [ OTCLD[request]["pickup"] ]
+                                           [ OTCLD[request]["request_id"] ] ]
+
+    if OTCLD == {}:
+        high = {}
+        norm = {}
+        low ={}
+        for request in NTCLD:
+            if NTCLD[request]["priority"] == "HIGH" :
+                high.update(NTCLD[request])
+            if NTCLD[request]["priority"] == "NORMAL":
+                norm.update(NTCLD[request])
+            if NTCLD[request]["priority"] == "LOW":
+                low.update(NTCLD[request])
+
+        if high != {}:
+            for request in high:
+                if high[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                    backpack.update(high[request])
+                    weight = weight + high[request]["size_kg"]
+
+                    plan.append( {"building": high[request]["pickup"],
+                                  "action": "pickup",
+                                  "request_id": high[request]["request_id"]} )
+
+                    del organized_deliveries[ [ high[request]["pickup"] ]
+                                            [ high[request]["request_id"] ] ]
+
+        elif norm != {}:
+            for request in norm:
+                if norm[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                    backpack.update(norm[request])
+                    weight = weight + norm[request]["size_kg"]
+
+                    plan.append({"building": norm[request]["pickup"],
+                                 "action": "pickup",
+                                 "request_id": norm[request]["request_id"]})
+                    del organized_deliveries[ [norm[request]["pickup"]]
+                                             [norm[request]["request_id"]] ]
+
+        elif low != {}:
+            for request in low:
+                if low[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                    backpack.update(low[request])
+                    weight = weight + low[request]["size_kg"]
+
+                    plan.append({"building": low[request]["pickup"],
+                                 "action": "pickup",
+                                 "request_id": low[request]["request_id"]})
+                    del organized_deliveries[[low[request]["pickup"]]
+                                             [low[request]["request_id"]]]
+
+
+
+            # should be much faster than pick up
+def package_dropoff(current_building,weight, backpack, plan):
+    # I should probably use time somehow in drop off
+
+    for request in backpack:
+        if current_building == backpack[request]["dropoff"]:
+            weight = weight - backpack[request]["size_kg"]
+            plan.append({"building": current_building,
+                         "action": "dropoff",
+                         "request_id": backpack[request]["request_id"]})
+            backpack.remove(backpack[request])
+        else:
+            quit()
 
 # if at a building with no packages: run dfs and go to the first building with a package
 def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
@@ -367,10 +498,28 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
       - How will you decide which requests to carry together, given
         the capacity limit?
     """
+
+    # start things
     bldgs = make_buildings(buildings, pathways, deliveries)
     plan = [{"building": "B16", "action": "start"}]
+    organized_deliveries = delivery_organization(deliveries)
+    weight=0
+    time=0
+    distance=0
+    backpack = {}
 
-    print("dfs: ",dfs(bldgs,"B16","B10"))
+    current_building = depot
+
+
+
+    for "blank" in "blank": #this needs to be fluffed up
+        package_pickup_search(current_building, time, weight, organized_deliveries, backpack, plan)
+        #ale's priority queue
+        trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
+        current_building = "Alex's priority package destination"
+        package_dropoff(current_building,weight, backpack, plan)
+
+
 
 
 
