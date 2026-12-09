@@ -32,6 +32,17 @@ graphing: Adriana J
 research: all groupmates
 presentation: all groupmates
 
+Run times of each function:
+
+Delivery_organization is O(n+m) with n being number of requests
+                                and m is nuber of buildings with packages
+Package_pickup is O(buildings) + O(n^2) with n being requests in specific building.
+Package_dropoff is O(n) with n being the number of packages currently being carried.
+
+
 Challenges:
 
 Team member time alignment for meetings and project collaboration outside of class.
+Different understandings of code by every member, Adriana Had learned how dictionaries
+Work while Spencer knew how Classes work, However even after explination from each member
+they still don't understand well how the other's code works, aside from a simple explination.

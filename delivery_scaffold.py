@@ -344,16 +344,19 @@ if __name__ == "__main__":
     print(deliveries)
 
     organized_deliveries = {}
-
+    meep = 0
     for d in deliveries:
         bldg = d["pickup"]
         req_id = d["request_id"]
+        meep += 1
 
         if bldg not in organized_deliveries:
            organized_deliveries[bldg] = {}
            organized_deliveries[bldg][req_id] = d
+           meep = meep + 1
 
     print(organized_deliveries)
+    print("meep =", meep)
 
     for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
         subset = deliveries[:n]
