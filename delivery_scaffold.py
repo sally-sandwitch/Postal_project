@@ -257,11 +257,11 @@ class Building:
         else:
             self.pathways = []
 
-
 def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list[dict]) -> dict:
     """
     Takes the list of building dicts and pathways dicts and returns a dict of building classes.
     Also makes pathways bidirectional.
+    O(N) = buildings + pathways + deliveries
     """
     r = dict()
     for bldg in buildings:
@@ -282,6 +282,38 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
 
     return r
 
+#TODO: write kruskals min spanning tree to use on graph
+def Prim(_buildings: dict) -> dict:
+    """
+    Takes a dict of Buildings and returns a new dict with the minimum necessary pathways.
+    O(N) =
+    """
+    buildings = dict()
+    pathways = []
+    for bldg in _buildings: #copy _buildings to new dict before removing pathways
+        buildings[bldg.bldg_id] = Building(bldg.bldg_id, bldg.name, bldg.bldg_type, bldg.x_m, bldg.y_m)
+        for pkg in bldg.packages:
+            buildings[bldg.bldg_id].append(pkg)
+        for path in bldg.pathways:
+            buildings[bldg.bldg_id].append(path)
+            # pathways.append((path.distance_m, path))
+
+    pathways.append(p for p in buildings[0].pathways)
+    heapq.heapify(pathways)
+    edges = set()
+    vertices = set(buildings[0].bldg_id)
+    while len(buildings) > len(vertices):
+        min_path = heapq.heappop(pathways)[1]
+        nearest_building = min_path.b
+        for i in range(len(buildings[nearest_building].pathways)):
+            p = buildings[nearest_building].pathways.pop(i)
+            if p not in edges:
+                heapq.heappush(pathways, (p.distance_m,p))
+
+#       find cheapest path from a building in vertices to a building not in vertices
+        vertices.add(nearest_building)
+        edges.add(min_path)
+    return buildings
 
 def dijkstra(graph, start, goal, cache):
     """
@@ -289,29 +321,37 @@ def dijkstra(graph, start, goal, cache):
     cache should be a set. Pass a new empty set for each graph.
     Returns shortest path traversed.
     """
+    pass
 
-
-def dfs(buildings:dict[Building], start: str, goal: str) -> list[str]:
+def dfs(buildings:dict[Building], start: str, goal: str) -> tuple[list, str, str]:
     """
     Run a depth-first search on a dict of Buildings from start until goal.
-    Returns a list of building IDs on the found path from goal to start.
+    Returns a tuple with (list of building IDs on the found path from goal to
+    start, distance traveled, and time traveled).
+
     """
     visited = set()
-    def dfs_r(g, v, visited, goal):
+    def dfs_r(buildings, v, visited, goal):
         visited.add(v)
-        for u in g[v].pathways:
-            b = u.b
-            if b not in visited:
-                if b == goal:
-                    return [b]
-                r = dfs_r(g, b, visited, goal)
-                if None != r:
-                    r.append(b)
-                    return r
-                return None
-        return None
+        for path in buildings[v].pathways:
+            building = path.b
+            dist = path.distance_m
+            time = path.time_s
+            if building not in visited:
+                if building == goal:
+                    return [building], dist, time
+                trip, total_dist, total_time = dfs_r(buildings, building, visited, goal)
+                if None != trip:
+                    dist += total_dist
+                    time += total_time
+                    trip.append(building)
+                    return trip, dist, time
+                return None, None, None
+        return None, None, None
 
-    return dfs_r(buildings, start, visited, goal)
+    trip, dist, time = dfs_r(buildings, start, visited, goal)
+    trip.append(start)
+    return trip, dist, time
 
 
 
@@ -330,7 +370,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     bldgs = make_buildings(buildings, pathways, deliveries)
     plan = [{"building": "B16", "action": "start"}]
 
-    print(dfs(bldgs,"B16","B10"))
+    print("dfs: ",dfs(bldgs,"B16","B10"))
 
 
 
