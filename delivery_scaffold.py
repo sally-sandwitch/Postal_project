@@ -368,7 +368,7 @@ def delivery_organization(deliveries):
 
     return organized_deliveries
 
-def package_pickup_search(current_building, current_time, weight,
+def package_pickup(current_building, current_time, weight,
                           organized_deliveries, backpack, plan):
 
     CLD = {} #CLD = Current_Location_Deliveries#
@@ -513,7 +513,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
     #brute force
     for "blank" in "blank": #this needs to be fluffed up
-        package_pickup_search(current_building, time, weight, organized_deliveries, backpack, plan)
+        package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
         #ale's priority queue
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
@@ -522,7 +522,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
     #greedy
     for "blank" in "blank": #this needs to be fluffed up
-        package_pickup_search(current_building, time, weight, organized_deliveries, backpack, plan)
+        package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
         #ale's priority queue
 
         # this will be prims #trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")

@@ -1,4 +1,4 @@
-def delivery_organization(deliveries, organized_deliveries):
+def delivery_organization(deliveries):
     organized_deliveries = {}
 
     for d in deliveries:
@@ -11,8 +11,9 @@ def delivery_organization(deliveries, organized_deliveries):
         organized_deliveries[bldg][req_id] = d
         # O(n deliveries)
 
+    return organized_deliveries
 
-def package_pickup_search(current_building, current_time, weight,
+def package_pickup(current_building, current_time, weight,
                           organized_deliveries, backpack, plan):
 
     CLD = {} #CLD = Current_Location_Deliveries#
@@ -117,7 +118,7 @@ def package_pickup_search(current_building, current_time, weight,
 
 
             # should be much faster than pick up
-def package_dropoff_search(current_building,weight, backpack, plan):
+def package_dropoff(current_building,weight, backpack, plan):
     # I should probably use time somehow in drop off
 
     for request in backpack:
