@@ -1,0 +1,37 @@
+Postal Project Report
+
+By: Adriana Jergusova, Spencer Ollmann, Alex Woods
+
+Problem:
+A post man on a college campus is trying to collect and deliver packages
+to and from each building in the shortest distance possible, with the
+carrying limit of 15Kg.
+
+Graph:
+On a separate file.
+
+Proposed approache:
+
+Greedy using Dijkstra's algorithm since the data is a small enough and the collection of paths
+is small enough that the time won't be affected too much making it faster to run.
+Also theres enough path options that it will most likely choose the shortest path.
+
+Package priority:
+
+choose largest and highest priority package and any other smaller package
+within weight limit and is on the path or going to the same destination.
+
+How division of labor actually went:
+code...:
+- Dijkstra's algorithm and depth first search for brute force method: Spencer O
+ + distance and time counters
+- priority queue and delivery time constrain: Alex W
+- weight limit implementation and pick up drop off functions: Adriana J
+
+graphing: Adriana J
+research: all groupmates
+presentation: all groupmates
+
+Challenges:
+
+Team member time alignment for meetings and project collaboration outside of class.

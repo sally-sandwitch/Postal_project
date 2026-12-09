@@ -5,15 +5,15 @@ def delivery_organization(deliveries, organized_deliveries):
         bldg = d["pickup"]
         req_id = d["request_id"]
 
-        if bldg not in  organized_deliveries:
+        if bldg not in organized_deliveries:
             organized_deliveries[bldg] = {}
 
         organized_deliveries[bldg][req_id] = d
         # O(n deliveries)
 
 
-def Package_pickup_search(current_building, current_time, weight,
-                          organized_deliveries , package_log, plan, ):
+def package_pickup_search(current_building, current_time, weight,
+                          organized_deliveries, backpack, plan, ):
 
     CLD = {} #CLD = Current_Location_Deliveries#
 
@@ -24,10 +24,11 @@ def Package_pickup_search(current_building, current_time, weight,
     NTCLD = {} #NTCLD = Not_Timed_Current_Location_Deliveries#
 
     # are there packages to pick up?
-    if current_building in  organized_deliveries:
+    if current_building in organized_deliveries:
         CLD = organized_deliveries[current_building].copy()
 
-    else : quit
+    else:
+        quit()
 
 
     # old slower version
@@ -48,17 +49,19 @@ def Package_pickup_search(current_building, current_time, weight,
         for request in TCLD:
             start_time = TCLD[request]["window_start_min"]
             end_time = TCLD[request]["window_end_min"]
+            start_time = int(start_time)
+            end_time = int(end_time)
 
-            if (int(start_time) <= (current_time * 60)
-                    and (current_time * 60) <= int(end_time)):
+            if (start_time <= current_time * 60
+                    and current_time * 60 <= end_time):
                     OTCLD.update(TCLD[request])
 
     # can we pick up any of these timed packages if yes, do it
     if OTCLD != {}:
         for request in OTCLD:
 
-            if OTCLD[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                package_log.update(OTCLD[request])
+            if OTCLD[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                backpack.update(OTCLD[request])
 
                 weight = weight + OTCLD[request]["size_kg"]
 
@@ -88,8 +91,8 @@ def Package_pickup_search(current_building, current_time, weight,
 
         if high != {}:
             for request in high:
-                if high[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                    package_log.update(high[request])
+                if high[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                    backpack.update(high[request])
                     weight = weight + high[request]["size_kg"]
 
                     plan.append( {"building": high[request]["pickup"],
@@ -101,8 +104,8 @@ def Package_pickup_search(current_building, current_time, weight,
 
         elif norm != {}:
             for request in norm:
-                if norm[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                    package_log.update(norm[request])
+                if norm[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                    backpack.update(norm[request])
                     weight = weight + norm[request]["size_kg"]
 
                     plan.append({"building": norm[request]["pickup"],
@@ -113,8 +116,8 @@ def Package_pickup_search(current_building, current_time, weight,
 
         elif low != {}:
             for request in low:
-                if low[request]["size_kg"] + weight <= ( 15 + (1e-9)):
-                    package_log.update(low[request])
+                if low[request]["size_kg"] + weight <= ( 15 + 1e-9):
+                    backpack.update(low[request])
                     weight = weight + low[request]["size_kg"]
 
                     plan.append({"building": low[request]["pickup"],
@@ -126,16 +129,16 @@ def Package_pickup_search(current_building, current_time, weight,
 
 
             # should be much faster than pick up
-def Package_dropoff_search(current_building,current_time,
-                           weight,package_log,plan):# (this might change)
+def package_dropoff_search(current_building,
+                           weight, backpack, plan):# (this might change)
     # I should probably use time somehow in drop off
 
-    for request in package_log:
-        if current_building == package_log[request]["dropoff"]:
-            weight = weight - package_log[request]["size_kg"]
+    for request in backpack:
+        if current_building == backpack[request]["dropoff"]:
+            weight = weight - backpack[request]["size_kg"]
             plan.append({"building": current_building,
                          "action": "dropoff",
-                         "request_id": package_log[request]["request_id"]})
-            package_log.remove(package_log[request])
+                         "request_id": backpack[request]["request_id"]})
+            backpack.remove(backpack[request])
         else:
-            quit
+            quit()
