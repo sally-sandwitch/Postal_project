@@ -511,14 +511,23 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     current_building = depot
 
 
-
+    #brute force
     for "blank" in "blank": #this needs to be fluffed up
         package_pickup_search(current_building, time, weight, organized_deliveries, backpack, plan)
         #ale's priority queue
+
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
         package_dropoff(current_building,weight, backpack, plan)
 
+    #greedy
+    for "blank" in "blank": #this needs to be fluffed up
+        package_pickup_search(current_building, time, weight, organized_deliveries, backpack, plan)
+        #ale's priority queue
+
+        # this will be prims #trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
+        current_building = "Alex's priority package destination"
+        package_dropoff(current_building,weight, backpack, plan)
 
 
 
