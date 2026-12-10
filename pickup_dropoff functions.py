@@ -130,3 +130,6 @@ def package_dropoff(current_building,weight, backpack, plan):
             backpack.remove(backpack[request])
         else:
             quit()
+
+def brut_pickup():
+    print("meep")

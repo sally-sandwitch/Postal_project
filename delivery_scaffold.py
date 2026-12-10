@@ -471,8 +471,6 @@ def package_pickup(current_building, current_time, weight,
                                              [low[request]["request_id"]]]
 
 
-
-            # should be much faster than pick up
 def package_dropoff(current_building,weight, backpack, plan):
     # I should probably use time somehow in drop off
 
@@ -512,7 +510,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
 
     #brute force
-    for "blank" in "blank": #this needs to be fluffed up
+    for requests in deliveries: #this needs to be fluffed up
         package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
         #ale's priority queue
 
