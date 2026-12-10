@@ -282,46 +282,43 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
 
     return r
 
-#TODO: write kruskals min spanning tree to use on graph
-def Prim(_buildings: dict) -> dict:
+#TODO: write prims min spanning tree to use on graph
+def Prims(input_buildings: dict) -> dict:
     """
     Takes a dict of Buildings and returns a new dict with the minimum necessary pathways.
     O(N) =
     """
     buildings = dict()
-    pathways = []
-    for bldg in _buildings: #copy _buildings to new dict before removing pathways
+    pathways = [p for p in input_buildings[0].pathways]
+    for bldg in input_buildings: #copy _buildings to new dict before removing pathways
         buildings[bldg.bldg_id] = Building(bldg.bldg_id, bldg.name, bldg.bldg_type, bldg.x_m, bldg.y_m)
         for pkg in bldg.packages:
             buildings[bldg.bldg_id].append(pkg)
-        for path in bldg.pathways:
-            buildings[bldg.bldg_id].append(path)
-            # pathways.append((path.distance_m, path))
-
-    pathways.append(p for p in buildings[0].pathways)
+        # for path in bldg.pathways:
+            # buildings[bldg.bldg_id].append(path)
+            # pathways.append((path.distance_m, path)) # pathways are put in buildings later
     heapq.heapify(pathways)
     edges = set()
     vertices = set(buildings[0].bldg_id)
+    #
     while len(buildings) > len(vertices):
         min_path = heapq.heappop(pathways)[1]
         nearest_building = min_path.b
-        for i in range(len(buildings[nearest_building].pathways)):
-            p = buildings[nearest_building].pathways.pop(i)
+        if nearest_building in vertices:
+            continue
+        for i in range(len(input_buildings[nearest_building].pathways)):
+            p = input_buildings[nearest_building].pathways[i]
             if p not in edges:
                 heapq.heappush(pathways, (p.distance_m,p))
 
 #       find cheapest path from a building in vertices to a building not in vertices
         vertices.add(nearest_building)
         edges.add(min_path)
+    # add used pathways to new buildings
+    for path in pathways:
+        bldg = buildings[path.a]
+        bldg.pathways.append(path)
     return buildings
-
-def dijkstra(graph, start, goal, cache):
-    """
-    Uses dijkstra's algorithm to find the shortest path from start to goal.
-    cache should be a set. Pass a new empty set for each graph.
-    Returns shortest path traversed.
-    """
-    pass
 
 def dfs(buildings:dict[Building], start: str, goal: str) -> tuple[list, str, str]:
     """
@@ -501,6 +498,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
     # start things
     bldgs = make_buildings(buildings, pathways, deliveries)
+
     plan = [{"building": "B16", "action": "start"}]
     organized_deliveries = delivery_organization(deliveries)
     weight=0
@@ -521,11 +519,12 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
         package_dropoff(current_building,weight, backpack, plan)
 
     #greedy
+    bldgs = Prims(bldgs)
     for "blank" in "blank": #this needs to be fluffed up
         package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
         #ale's priority queue
 
-        # this will be prims #trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
+        trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
         package_dropoff(current_building,weight, backpack, plan)
 
