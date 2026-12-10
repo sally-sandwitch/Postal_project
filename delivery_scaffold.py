@@ -504,7 +504,8 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
     #brute force
     while organized_deliveries and backpack: #this needs to be fluffed up
-        package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
+        package_pickup(current_building, time, weight,
+                       organized_deliveries, backpack, plan)
         #ale's priority queue
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
@@ -513,9 +514,11 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
     #greedy
     bldgs = prims(bldgs)
+
     while organized_deliveries and backpack: #this needs to be fluffed up
-        package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
-        #alex's priority queue
+        package_pickup(current_building, time, weight,
+                       organized_deliveries, backpack, plan)
+        # alex's priority queue
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
