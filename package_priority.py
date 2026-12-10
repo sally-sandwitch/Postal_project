@@ -1,35 +1,19 @@
-# Package Priority and Selection
+# Package Priority and Delivery Time Constraints
 # Alex Woods
 
+import heapq
 
-def get_available_packages(deliveries, current_time_s,
-                           carried_packages, completed_packages):
+def window_is_open(package, current_time_s):
+# Determines whether a package is currently within its time window
+    start = package["window_start_min"]
+    end = package["window_end_min"]
 
-    available_packages = []
-
-    for package in deliveries:
-
-        request_id = package["request_id"]
-
-        # Ignore packages already picked up or delivered.
-        if request_id in carried_packages or request_id in completed_packages:
-            continue
-
-        start = package["window_start_min"]
-        end = package["window_end_min"]
-
-        # Packages without time windows are always available.
-        if start == "" and end == "":
-            available_packages.append(package)
-
-        # Check whether the delivery window is currently open.
-        elif float(start) * 60 <= current_time_s <= float(end) * 60:
-            available_packages.append(package)
-
-    return available_packages
+    return start == "" or (
+        float(start) * 60 <= current_time_s <= float(end) * 60
+    )
 
 def get_priority_rank(package):
-
+#assigns the package's priority rank
     priority_ranks = {
         "HIGH": 1,
         "NORMAL": 2,
@@ -38,304 +22,216 @@ def get_priority_rank(package):
 
     rank = priority_ranks[package["priority"]]
 
-    # Packages without time windows rank below timed packages.
     if package["window_start_min"] == "":
         rank += 3
 
     return rank
 
-def calculate_slack(package, current_time_s, estimated_travel_time_s):
+def calculate_slack(package, current_time_s, travel_time_s):
+# calculates how much spare time remains before a package would miss its deadline
+    end = package["window_end_min"]
 
-    # Packages without deadlines have unlimited slack.
-    if package["window_end_min"] == "":
+    if end == "":
         return float("inf")
 
-    deadline_s = float(package["window_end_min"]) * 60
+    return float(end) * 60 - current_time_s - travel_time_s
 
-    slack = deadline_s - current_time_s - estimated_travel_time_s
+def select_carried_package(backpack, current_building,
+                           current_time_s, travel_cost):
 
-    return slack
-
-def calculate_delivery_cost(package, current_building,
-                            distances, travel_times,
-                            already_carried=False):
-
-    pickup = package["pickup"]
-    dropoff = package["dropoff"]
-
-    if already_carried:
-        return (
-            distances[current_building][dropoff],
-            travel_times[current_building][dropoff]
-        )
-
-    distance = (
-        distances[current_building][pickup]
-        + distances[pickup][dropoff]
-    )
-
-    travel_time = (
-        travel_times[current_building][pickup]
-        + travel_times[pickup][dropoff]
-    )
-
-    return distance, travel_time
-
-def select_primary_package(available_packages, current_building,
-                           current_time_s, distances, travel_times,
-                           capacity=15.0, already_carried=False):
+    if not backpack:
+        return None
 
     candidates = []
 
-    for package in available_packages:
+    for request_id, package in backpack.items():
 
-        distance, travel_time = calculate_delivery_cost(
-            package, current_building, distances, travel_times, already_carried=already_carried
+        distance, seconds = travel_cost(
+            current_building, package["dropoff"]
         )
 
         slack = calculate_slack(
-            package, current_time_s, travel_time
+            package, current_time_s, seconds
         )
 
-        if package["size_kg"] <= capacity + 1e-9 and slack >= 0:
-            candidates.append((package, distance, travel_time, slack))
+        candidates.append((
+            get_priority_rank(package),
+            slack, distance, request_id, seconds
+        ))
 
-    # Sort by priority, remaining slack, and distance.
-    candidates.sort(
-        key=lambda c: (get_priority_rank(c[0]), c[3], c[1])
-    )
+    feasible = [c for c in candidates if c[1] >= 0]
 
-    # Check whether completing a package would make another late.
-    for package, distance, travel_time, slack in candidates:
+    # If every package is already infeasible, still deliver one.
+    if not feasible:
+        return backpack[min(
+            candidates, key=lambda c: (c[1], c[0], c[2], c[3])
+        )[3]]
 
+    queue = feasible.copy()
+    heapq.heapify(queue)
+
+    while queue:
+
+        _, _, _, request_id, seconds = heapq.heappop(queue)
+
+        destination = backpack[request_id]["dropoff"]
         safe = True
 
-        for other, _, _, _ in candidates:
+        # Check whether this choice would make another package late.
+        for _, _, _, other_id, _ in feasible:
 
-            if other["request_id"] == package["request_id"]:
+            if other_id == request_id:
                 continue
 
-            _, next_time = calculate_delivery_cost(
-                other, package["dropoff"], distances, travel_times, already_carried=already_carried
+            other = backpack[other_id]
+
+            if other["window_end_min"] == "":
+                continue
+
+            _, next_seconds = travel_cost(
+                destination, other["dropoff"]
             )
 
-            next_slack = calculate_slack(
-                other, current_time_s + travel_time, next_time
-            )
-
-            if next_slack < 0:
+            if calculate_slack(
+                other, current_time_s + seconds, next_seconds
+            ) < 0:
                 safe = False
                 break
 
         if safe:
-            return package
+            return backpack[request_id]
 
-    # If no choice protects every deadline, select the most urgent.
-    if candidates:
-        return min(
-            candidates,
-            key=lambda c: (c[3], get_priority_rank(c[0]), c[1])
-        )[0]
+    # If no choice protects every deadline, choose the most urgent.
+    return backpack[min(
+        feasible, key=lambda c: (c[1], c[0], c[2], c[3])
+    )[3]]
 
-    return None
+def select_pickup(organized_deliveries, current_building,
+                  current_time_s, travel_cost):
 
-def select_carried_package(package_log, current_building,
-                           current_time_s, distances, travel_times,
-                           capacity=15.0):
+    available = []
+    future = []
+    overdue = []
 
-    return select_primary_package(
-        list(package_log.values()),
-        current_building,
-        current_time_s,
-        distances,
-        travel_times,
-        capacity,
-        already_carried=True
-    )
+    for packages in organized_deliveries.values():
+        for package in packages.values():
 
-def evaluate_trip(stops, current_building, current_time_s,
-                  distances, travel_times, capacity=15.0):
+            pickup = package["pickup"]
+            dropoff = package["dropoff"]
 
-    from weight_management import process_package
+            d1, t1 = travel_cost(current_building, pickup)
+            d2, t2 = travel_cost(pickup, dropoff)
 
-    weight = 0.0
-    carried = set()
-    completed = set()
+            start = package["window_start_min"]
 
-    total_distance = 0.0
-    elapsed_time = 0.0
+            opens = float(start) * 60 if start != "" else current_time_s
 
-    for action, package in stops:
+            wait = max(0, opens - current_time_s - t1)
 
-        if action not in ("pickup", "dropoff"):
-            return None
-
-        building = package[action]
-
-        # Calculate distance and travel time.
-        total_distance += distances[current_building][building]
-        elapsed_time += travel_times[current_building][building]
-
-        arrival_time = current_time_s + elapsed_time
-
-        # Prevent pickups before the delivery window opens.
-        start = package["window_start_min"]
-
-        if action == "pickup" and start != "":
-            if arrival_time < float(start) * 60:
-                return None
-
-        # Prevent late pickups and deliveries.
-        end = package["window_end_min"]
-
-        if end != "":
-            if arrival_time > float(end) * 60:
-                return None
-
-        # Check weight and package status.
-        weight, success = process_package(
-            package, action, weight,
-            carried, completed, capacity
-        )
-
-        if not success:
-            return None
-
-        current_building = building
-
-    # Every collected package must be delivered.
-    if carried:
-        return None
-
-    return total_distance, elapsed_time
-
-def protects_deadlines(trip, available_packages,
-                       current_building, current_time_s,
-                       travel_time, distances, travel_times):
-
-    included = {p["request_id"] for _, p in trip}
-    final_building = trip[-1][1]["dropoff"]
-
-    for other in available_packages:
-
-        if other["request_id"] in included:
-            continue
-
-        if other["window_end_min"] == "":
-            continue
-
-        _, before_time = calculate_delivery_cost(
-            other, current_building, distances, travel_times
-        )
-
-        _, after_time = calculate_delivery_cost(
-            other, final_building, distances, travel_times
-        )
-
-        before_slack = calculate_slack(
-            other, current_time_s, before_time
-        )
-
-        after_slack = calculate_slack(
-            other, current_time_s + travel_time, after_time
-        )
-
-        if before_slack >= 0 and after_slack < 0:
-            return False
-
-    return True
-
-def select_additional_package(primary, available_packages,
-                              current_building, current_time_s,
-                              distances, travel_times,
-                              capacity=15.0):
-
-    pa = ("pickup", primary)
-    da = ("dropoff", primary)
-
-    best_trip = [pa, da]
-
-    if evaluate_trip(best_trip, current_building, current_time_s,
-                     distances, travel_times, capacity) is None:
-        return None
-
-    best_key = (float("inf"), 0, 0)
-
-    for extra in available_packages:
-
-        if extra["request_id"] == primary["request_id"]:
-            continue
-
-        pb = ("pickup", extra)
-        db = ("dropoff", extra)
-
-        options = [
-            [pa, pb, da, db],
-            [pa, pb, db, da],
-            [pb, pa, da, db],
-            [pb, pa, db, da]
-        ]
-
-        best_extra = None
-
-        for trip in options:
-
-            result = evaluate_trip(
-                trip, current_building, current_time_s,
-                distances, travel_times, capacity
+            slack = calculate_slack(
+                package, current_time_s, t1 + wait + t2
             )
-
-            if result is None:
-                continue
-
-            combined_distance, travel_time = result
-
-            # Compare separate deliveries ending at the same building.
-            if trip[-1] == db:
-                first, second = primary, extra
-            else:
-                first, second = extra, primary
-
-            first_distance, _ = calculate_delivery_cost(
-                first, current_building, distances, travel_times
-            )
-
-            second_distance, _ = calculate_delivery_cost(
-                second, first["dropoff"], distances, travel_times
-            )
-
-            savings = first_distance + second_distance - combined_distance
-
-            if savings <= 0:
-                continue
-
-            if not protects_deadlines(
-                trip, available_packages, current_building,
-                current_time_s, travel_time, distances, travel_times
-            ):
-                continue
-
-            # Find the shortest feasible route for this package.
-            option_key = (combined_distance, -savings)
-
-            if best_extra is None or option_key < best_extra[0]:
-                best_extra = (
-                    option_key, trip, savings, combined_distance
-                )
-
-        # Compare against other additional packages.
-        if best_extra is not None:
-
-            _, trip, savings, combined_distance = best_extra
 
             key = (
-                get_priority_rank(extra),
-                -savings,
-                combined_distance
+                get_priority_rank(package),
+                slack, d1 + d2, package["request_id"]
             )
 
-            if key < best_key:
-                best_key = key
-                best_trip = trip
+            candidate = (key, package, wait, t1 + wait + t2)
 
-    return best_trip
+            if slack < 0:
+                overdue.append(candidate)
+            elif opens > current_time_s:
+                future.append(candidate)
+            else:
+                available.append(candidate)
+
+    # Protect other currently available deadlines.
+    for _, package, wait, duration in sorted(
+        available, key=lambda c: c[0]
+    ):
+
+        finish = current_time_s + duration
+        safe = True
+
+        for _, other, _, _ in available:
+
+            if other["request_id"] == package["request_id"]:
+                continue
+
+            if other["window_end_min"] == "":
+                continue
+
+            _, t1 = travel_cost(package["dropoff"], other["pickup"])
+            _, t2 = travel_cost(other["pickup"], other["dropoff"])
+
+            if calculate_slack(other, finish, t1 + t2) < 0:
+                safe = False
+                break
+
+        if safe:
+            return package, wait
+
+    if available:
+        _, package, wait, _ = min(
+            available, key=lambda c: (c[0][1], c[0])
+        )
+
+    elif future:
+        _, package, wait, _ = min(
+            future,
+            key=lambda c: (float(c[1]["window_start_min"]), c[0])
+        )
+
+    elif overdue:
+        _, package, wait, _ = min(
+            overdue, key=lambda c: (c[0][1], c[0])
+        )
+
+    else:
+        return None, 0
+
+    return package, wait
+
+def check_time_windows(deliveries, plan, stop_times_s):
+#goes through the complete delivery plan and checks whether every package was delivered on time
+    if len(plan) != len(stop_times_s):
+        raise ValueError("Each stop must have a timestamp.")
+
+    timed = {
+        p["request_id"]: p for p in deliveries
+        if p["window_start_min"] != ""
+    }
+
+    delivered = set()
+    failed = set()
+    errors = []
+
+    for stop, time_s in zip(plan, stop_times_s):
+
+        request_id = stop.get("request_id")
+        action = stop["action"]
+
+        if request_id not in timed or action not in ("pickup", "dropoff"):
+            continue
+
+        if not window_is_open(timed[request_id], time_s):
+            failed.add(request_id)
+            errors.append(
+                f"{request_id}: {action} outside delivery window"
+            )
+
+        if action == "dropoff":
+            delivered.add(request_id)
+
+    for request_id in sorted(timed.keys() - delivered):
+        failed.add(request_id)
+        errors.append(f"{request_id}: not delivered")
+
+    return {
+        "valid": not failed,
+        "errors": errors,
+        "windows_met": len(timed) - len(failed),
+        "windows_total": len(timed),
+        "windows_failed": len(failed)
+    }
