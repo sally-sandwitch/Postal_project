@@ -282,7 +282,6 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
 
     return r
 
-#TODO: write prims min spanning tree to use on graph
 def Prims(input_buildings: dict) -> dict:
     """
     Takes a dict of Buildings and returns a new dict with the minimum necessary pathways.
