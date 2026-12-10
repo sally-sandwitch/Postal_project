@@ -288,18 +288,15 @@ def Prims(input_buildings: dict) -> dict:
     O(N) =
     """
     buildings = dict()
-    pathways = [p for p in input_buildings[0].pathways]
+    pathways = [(p.distance_m,p) for p in input_buildings[0].pathways]
     for bldg in input_buildings: #copy _buildings to new dict before removing pathways
         buildings[bldg.bldg_id] = Building(bldg.bldg_id, bldg.name, bldg.bldg_type, bldg.x_m, bldg.y_m)
         for pkg in bldg.packages:
             buildings[bldg.bldg_id].append(pkg)
-        # for path in bldg.pathways:
-            # buildings[bldg.bldg_id].append(path)
-            # pathways.append((path.distance_m, path)) # pathways are put in buildings later
     heapq.heapify(pathways)
     edges = set()
     vertices = set(buildings[0].bldg_id)
-    #
+    #loop adding min path to edges
     while len(buildings) > len(vertices):
         min_path = heapq.heappop(pathways)[1]
         nearest_building = min_path.b
@@ -310,11 +307,10 @@ def Prims(input_buildings: dict) -> dict:
             if p not in edges:
                 heapq.heappush(pathways, (p.distance_m,p))
 
-#       find cheapest path from a building in vertices to a building not in vertices
         vertices.add(nearest_building)
         edges.add(min_path)
     # add used pathways to new buildings
-    for path in pathways:
+    for path in edges:
         bldg = buildings[path.a]
         bldg.pathways.append(path)
     return buildings
