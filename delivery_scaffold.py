@@ -282,7 +282,7 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
 
     return r
 
-def Prims(input_buildings: dict) -> dict:
+def prims(input_buildings: dict) -> dict:
     """
     Takes a dict of Buildings and returns a new dict with the minimum necessary pathways.
     O(N) =
@@ -514,7 +514,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
         package_dropoff(current_building,weight, backpack, plan)
 
     #greedy
-    bldgs = Prims(bldgs)
+    bldgs = prims(bldgs)
     for "blank" in "blank": #this needs to be fluffed up
         package_pickup(current_building, time, weight, organized_deliveries, backpack, plan)
         #ale's priority queue
