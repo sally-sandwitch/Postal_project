@@ -282,37 +282,48 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
 
     return r
 
-def prims(input_buildings: dict) -> dict:
+def prims(input_buildings: dict, start = 'B16') -> dict:
     """
     Takes a dict of Buildings and returns a new dict with the minimum necessary pathways.
     O(N) =
     """
     buildings = dict()
-    pathways = [(p.distance_m,p) for p in input_buildings[0].pathways]
-    for bldg in input_buildings: #copy _buildings to new dict before removing pathways
-        buildings[bldg.bldg_id] = Building(bldg.bldg_id, bldg.name, bldg.bldg_type, bldg.x_m, bldg.y_m)
+    pathways = []
+    for p in input_buildings[start].pathways:
+        pathways.append((p.distance_m,0,p))
+
+    for id,bldg in input_buildings.items(): #copy _buildings to new dict before removing pathways
+        buildings[id] = Building(bldg.bldg_id, bldg.name, bldg.bldg_type, bldg.x_m, bldg.y_m)
         for pkg in bldg.packages:
-            buildings[bldg.bldg_id].append(pkg)
+            buildings[id].packages.append(pkg)
+
     heapq.heapify(pathways)
     edges = set()
-    vertices = set(buildings[0].bldg_id)
+    vertices = set()
+    vertices.add(buildings[start])
     #loop adding min path to edges
-    while len(buildings) > len(vertices):
-        min_path = heapq.heappop(pathways)[1]
-        nearest_building = min_path.b
-        if nearest_building in vertices:
+    loop = 0
+    while len(buildings) > len(vertices)-1:
+        loop += 1
+        min_path = heapq.heappop(pathways)[2] #[2] bc tuple
+        nearest_building_id = min_path.b
+        if nearest_building_id in vertices:
             continue
-        for i in range(len(input_buildings[nearest_building].pathways)):
-            p = input_buildings[nearest_building].pathways[i]
+        for p in input_buildings[nearest_building_id].pathways:
+            # p = input_buildings[nearest_building_id].pathways
             if p not in edges:
-                heapq.heappush(pathways, (p.distance_m,p))
+                loop += 1
+                heapq.heappush(pathways, (p.distance_m, loop, p))
 
-        vertices.add(nearest_building)
+        vertices.add(nearest_building_id)
         edges.add(min_path)
     # add used pathways to new buildings
     for path in edges:
         bldg = buildings[path.a]
         bldg.pathways.append(path)
+        bldg = buildings[path.b]
+        reverse = Path(path.b, path.a, path.distance_m, path.time_s)
+        bldg.pathways.append(reverse)
     return buildings
 
 def dfs(buildings:dict[Building], start: str, goal: str) -> tuple[list, str, str]:
@@ -509,7 +520,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
-        package_dropoff(current_building,weight, backpack, plan)
+        # package_dropoff(current_building,weight, backpack, plan)
 
     #greedy
     bldgs = prims(bldgs)
