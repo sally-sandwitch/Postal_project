@@ -12,6 +12,8 @@ On a separate file.
 
 Proposed approache:
 
+# Have Spencer look at this/write it
+
 Greedy using Dijkstra's algorithm since the data is a small enough and the collection of paths
 is small enough that the time won't be affected too much making it faster to run.
 Also theres enough path options that it will most likely choose the shortest path.
