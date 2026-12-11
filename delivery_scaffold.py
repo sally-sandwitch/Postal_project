@@ -724,58 +724,144 @@ def check_time_windows(deliveries, plan, stop_times_s):
 
 # if at a building with no packages: run dfs and go to the first building with a package
 def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
-    """
-    Produce a delivery plan (see SOLUTION FORMAT above).
 
-    Before writing code, discuss as a team:
-      - What do you need to look up repeatedly, and how will you store
-        it so those lookups are fast?
-      - How will you decide what order to visit things in?
-      - How will you decide which requests to carry together, given
-        the capacity limit?
-    """
-
-    # start things
+    # Start things
     bldgs = make_buildings(buildings, pathways, deliveries)
 
-    plan = [{"building": "B16", "action": "start"}]
+    plan = [{"building": depot, "action": "start", "time_s": 0}]
     organized_deliveries = delivery_organization(deliveries)
-    weight=0
-    time=0
-    distance=0
+    weight = 0
+    time = 0
+    distance = 0
     backpack = {}
 
     current_building = depot
 
+    # Alex: Connect DFS to the priority functions
+    def travel_cost(start, end):
+        if start == end:
+            return 0.0, 0.0
 
-    #brute force
-    while organized_deliveries and backpack: #this needs to be fluffed up
-        package_pickup(current_building, time, weight,
-                       organized_deliveries, backpack, plan)
-        #ale's priority queue
+        trip, dist, seconds = dfs(bldgs, start, end)
+        return dist, seconds
 
-        trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
-        current_building = "Alex's priority package destination"
-        package_dropoff(current_building,weight, backpack, plan)
+    # Brute force (full graph approach)
+    while any(organized_deliveries.values()) or backpack:
 
-    #greedy
+        # Alex: Select the next package to pick up
+        if not backpack:
+            package, wait_s = select_pickup(
+                organized_deliveries, current_building,
+                time, travel_cost
+            )
+
+            pickup_destination = package["pickup"]
+
+            dist, seconds = travel_cost(
+                current_building, pickup_destination
+            )
+
+            distance += dist
+            time += seconds + wait_s
+            current_building = pickup_destination
+
+            weight = package_pickup(
+                current_building, time, weight,
+                organized_deliveries, backpack, plan
+            )
+
+        # Alex: Select the next package to deliver
+        package = select_carried_package(
+            backpack, current_building, time, travel_cost
+        )
+
+        destination = package["dropoff"]
+
+        dist, seconds = travel_cost(
+            current_building, destination
+        )
+
+        distance += dist
+        time += seconds
+        current_building = destination
+
+        weight = package_dropoff(
+            current_building, weight, backpack, plan
+        )
+
+    dist, seconds = travel_cost(current_building, depot)
+    distance += dist
+    time += seconds
+
+    plan.append({"building": depot, "action": "end", "time_s": time})
+
+    brute_force_plan = plan
+
+    # Greedy
     bldgs = prims(bldgs)
 
-    while organized_deliveries and backpack: #this needs to be fluffed up
-        package_pickup(current_building, time, weight,
-                       organized_deliveries, backpack, plan)
-        # alex's priority queue
+    # Reset variables for the second approach
+    plan = [{"building": depot, "action": "start", "time_s": 0}]
+    organized_deliveries = delivery_organization(deliveries)
+    weight = 0
+    time = 0
+    distance = 0
+    backpack = {}
 
-        trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
-        current_building = "Alex's priority package destination"
-        package_dropoff(current_building,weight, backpack, plan)
+    current_building = depot
 
+    while any(organized_deliveries.values()) or backpack:
 
-    plan.append({"building": "B16", "action": "end"})
+        # Alex: Select the next package to pick up
+        if not backpack:
+            package, wait_s = select_pickup(
+                organized_deliveries, current_building,
+                time, travel_cost
+            )
 
+            pickup_destination = package["pickup"]
 
-    # raise NotImplementedError("Design and implement your solver here.")
-    return plan
+            dist, seconds = travel_cost(
+                current_building, pickup_destination
+            )
+
+            distance += dist
+            time += seconds + wait_s
+            current_building = pickup_destination
+
+            weight = package_pickup(
+                current_building, time, weight,
+                organized_deliveries, backpack, plan
+            )
+
+        # Alex: Select the next package to deliver
+        package = select_carried_package(
+            backpack, current_building, time, travel_cost
+        )
+
+        destination = package["dropoff"]
+
+        dist, seconds = travel_cost(
+            current_building, destination
+        )
+
+        distance += dist
+        time += seconds
+        current_building = destination
+
+        weight = package_dropoff(
+            current_building, weight, backpack, plan
+        )
+
+    dist, seconds = travel_cost(current_building, depot)
+    distance += dist
+    time += seconds
+
+    plan.append({"building": depot, "action": "end", "time_s": time})
+
+    greedy_plan = plan
+
+    return brute_force_plan, greedy_plan
 
 if __name__ == "__main__":
     buildings, pathways, deliveries = load_data()
