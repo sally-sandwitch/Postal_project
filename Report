@@ -12,6 +12,8 @@ On a separate file.
 
 Proposed approache:
 
+# Have Spencer look at this/write it
+
 Greedy using Dijkstra's algorithm since the data is a small enough and the collection of paths
 is small enough that the time won't be affected too much making it faster to run.
 Also theres enough path options that it will most likely choose the shortest path.
@@ -34,11 +36,13 @@ presentation: all groupmates
 
 Run times of each function:
 
-Adriana's
+Adriana's functions run time:
 Delivery_organization is O(n+m) with n being number of requests
                                 and m is nuber of buildings with packages
 Package_pickup is O(buildings) + O(n^2) with n being requests in specific building.
 Package_dropoff is O(n+1) with n being the number of packages needed to be dropped off
+
+Alex's function run time:
 
 
 Challenges:
