@@ -389,7 +389,7 @@ def package_pickup(current_building, current_time, weight,
         CLD = organized_deliveries[current_building].copy()
 
     else:
-        quit()
+        break
 
     # are any packages timed?
     for p in CLD:
@@ -487,7 +487,9 @@ def package_dropoff(current_building,weight, backpack, plan):
                          "request_id": backpack[request]["request_id"]})
             backpack.remove(backpack[request])
         else:
-            quit()
+            break
+
+
 def window_is_open(package, current_time_s):
 # Determines whether a package is currently within its time window
     start = package["window_start_min"]
@@ -752,7 +754,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     while organized_deliveries and backpack: #this needs to be fluffed up
         package_pickup(current_building, time, weight,
                        organized_deliveries, backpack, plan)
-        #ale's priority queue
+        #alex's priority queue
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
