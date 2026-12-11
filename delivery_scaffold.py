@@ -232,7 +232,7 @@ class Delivery:
         self.window_end_min = window_end_min
         self.window_start_min = window_start_min
     def __repr__(self):
-        return str(self.dropoff)+"->"+str(self.pickup)+" priority "+self.priority)
+        return "{"+str(self.dropoff)+"->"+str(self.pickup)+" priority:"+str(self.priority)+" id:"+str(self.request_id)+" size:"+str(self.size_kg)+" end:"+str(self.window_end_min)+" start:"+str(self.window_start_min)+"}"
 
 
 class Path:
@@ -241,6 +241,8 @@ class Path:
         self.b = b
         self.distance_m = distance_m
         self.time_s = time_s
+    def __repr__(self):
+        return "{"+str(self.a)+"->"+str(self.b)+" "+str(self.distance_m)+"m "+str(self.time_s)+"s"+"}"
 
 class Building:
     def __init__(self, bldg_id, name, bldg_type, x_m, y_m, packages: list[Delivery] = [],
