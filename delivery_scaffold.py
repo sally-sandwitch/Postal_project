@@ -289,7 +289,7 @@ def make_buildings(buildings: list[dict], pathways: list[dict], deliveries: list
 def prims(input_buildings: dict, start = 'B16') -> dict:
     """
     Takes a dict of Buildings and returns a new dict with the minimum necessary pathways.
-    O(N) =
+    O(N) = (V+E)log(v)
     """
     buildings = dict()
     pathways = []
@@ -307,7 +307,7 @@ def prims(input_buildings: dict, start = 'B16') -> dict:
     vertices.add(buildings[start])
     #loop adding min path to edges
     loop = 0
-    while len(buildings) > len(vertices)-1:
+    while len(buildings) >= len(vertices):
         loop += 1
         min_path = heapq.heappop(pathways)[2] #[2] bc tuple
         nearest_building_id = min_path.b
@@ -335,7 +335,7 @@ def dfs(buildings:dict[Building], start: str, goal: str) -> tuple[list, str, str
     Run a depth-first search on a dict of Buildings from start until goal.
     Returns a tuple with (list of building IDs on the found path from goal to
     start, distance traveled, and time traveled).
-
+    O(n) = V+E
     """
     visited = set()
     def dfs_r(buildings, v, visited, goal):
