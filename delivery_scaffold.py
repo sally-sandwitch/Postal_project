@@ -232,7 +232,7 @@ class Delivery:
         self.window_end_min = window_end_min
         self.window_start_min = window_start_min
     def __repr__(self):
-        return str(self.dropoff)+"->"+str(self.pickup)+" priority "+self.priority)
+        return "{"+str(self.dropoff)+"->"+str(self.pickup)+" priority:"+str(self.priority)+" id:"+str(self.request_id)+" size:"+str(self.size_kg)+" end:"+str(self.window_end_min)+" start:"+str(self.window_start_min)+"}"
 
 
 class Path:
@@ -241,6 +241,8 @@ class Path:
         self.b = b
         self.distance_m = distance_m
         self.time_s = time_s
+    def __repr__(self):
+        return "{"+str(self.a)+"->"+str(self.b)+" "+str(self.distance_m)+"m "+str(self.time_s)+"s"+"}"
 
 class Building:
     def __init__(self, bldg_id, name, bldg_type, x_m, y_m, packages: list[Delivery] = [],
@@ -305,7 +307,7 @@ def prims(input_buildings: dict, start = 'B16') -> dict:
     vertices.add(buildings[start])
     #loop adding min path to edges
     loop = 0
-    while len(buildings) > len(vertices)-1:
+    while len(buildings) >= len(vertices):
         loop += 1
         min_path = heapq.heappop(pathways)[2] #[2] bc tuple
         nearest_building_id = min_path.b
@@ -333,7 +335,7 @@ def dfs(buildings:dict[Building], start: str, goal: str) -> tuple[list, str, str
     Run a depth-first search on a dict of Buildings from start until goal.
     Returns a tuple with (list of building IDs on the found path from goal to
     start, distance traveled, and time traveled).
-
+    O(n) = V+E
     """
     visited = set()
     def dfs_r(buildings, v, visited, goal):
@@ -389,7 +391,7 @@ def package_pickup(current_building, current_time, weight,
         CLD = organized_deliveries[current_building].copy()
 
     else:
-        break
+        quit()
 
     # are any packages timed?
     for p in CLD:
@@ -487,9 +489,7 @@ def package_dropoff(current_building,weight, backpack, plan):
                          "request_id": backpack[request]["request_id"]})
             backpack.remove(backpack[request])
         else:
-            break
-
-
+            quit()
 def window_is_open(package, current_time_s):
 # Determines whether a package is currently within its time window
     start = package["window_start_min"]
@@ -754,7 +754,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
     while organized_deliveries and backpack: #this needs to be fluffed up
         package_pickup(current_building, time, weight,
                        organized_deliveries, backpack, plan)
-        #alex's priority queue
+        #ale's priority queue
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
