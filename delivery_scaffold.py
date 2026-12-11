@@ -520,7 +520,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
         trip, dist, time = dfs(bldgs, current_building, "Alex's priority package destination")
         current_building = "Alex's priority package destination"
-        # package_dropoff(current_building,weight, backpack, plan)
+        package_dropoff(current_building,weight, backpack, plan)
 
     #greedy
     bldgs = prims(bldgs)
