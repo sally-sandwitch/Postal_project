@@ -231,6 +231,8 @@ class Delivery:
         self.size_kg = size_kg
         self.window_end_min = window_end_min
         self.window_start_min = window_start_min
+    def __repr__(self):
+        return str(self.dropoff)+"->"+str(self.pickup)+" priority "+self.priority)
 
 
 class Path:
@@ -769,6 +771,7 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
         package_dropoff(current_building,weight, backpack, plan)
 
 
+    plan.append({"building": "B16", "action": "end"})
 
 
     # raise NotImplementedError("Design and implement your solver here.")
