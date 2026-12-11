@@ -490,6 +490,8 @@ def package_dropoff(current_building,weight, backpack, plan):
             backpack.remove(backpack[request])
         else:
             quit()
+
+
 def window_is_open(package, current_time_s):
 # Determines whether a package is currently within its time window
     start = package["window_start_min"]
@@ -781,24 +783,6 @@ def solve(buildings, pathways, deliveries, depot="B16", capacity=15.0):
 
 if __name__ == "__main__":
     buildings, pathways, deliveries = load_data()
-
-    print(pathways)
-    print(deliveries)
-
-    organized_deliveries = {}
-    meep = 0
-    for d in deliveries:
-        bldg = d["pickup"]
-        req_id = d["request_id"]
-        meep += 1
-
-        if bldg not in organized_deliveries:
-           organized_deliveries[bldg] = {}
-           organized_deliveries[bldg][req_id] = d
-           meep = meep + 1
-
-    print(organized_deliveries)
-    print("meep =", meep)
 
     for label, n in [("SMALL", 8), ("MEDIUM", 16), ("FULL", 30)]:
         subset = deliveries[:n]
