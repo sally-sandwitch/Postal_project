@@ -40,7 +40,7 @@ Delivery_organization is O(n+m) with n being number of requests
 Package_pickup is O(buildings) + O(n^2) with n being requests in specific building.
 Package_dropoff is O(n+1) with n being the number of packages needed to be dropped off
 
-Alex's function rnn time:
+Alex's function run time:
 
 
 Challenges:
