@@ -2,10 +2,12 @@ Postal Project Report
 
 By: Adriana Jergusova, Spencer Ollmann, Alex Woods
 
-Problem:
-A post man on a college campus is trying to collect and deliver packages
-to and from each building in the shortest distance possible, with the
-carrying limit of 15Kg.
+Goal/Problem description:
+
+The goal of this project is to create an algorithm that allows a delivery agent to collect
+and deliver packages across a college campus while minimizing the total distance traveled.
+The agent starts and ends at B16 and can carry multiple packages at once, provided
+their combined weight does not exceed 15 kg.
 
 Graph:
 On a separate file.
@@ -20,8 +22,21 @@ Also theres enough path options that it will most likely choose the shortest pat
 
 Package priority:
 
-choose largest and highest priority package and any other smaller package
-within weight limit and is on the path or going to the same destination.
+Our package priority system takes into account three main factors: priority level, delivery time
+constraints, and travel distance.
+
+Packages with time constraints are generally prioritized over packages without them. Within these
+categories, packages are ranked HIGH, NORMAL, or LOW priority. We also calculate the amount of time
+remaining before a package would miss its deadline, which we refer to as a slack. 
+
+Before selecting a package, the algorithm checks whether completing that delivery first could cause
+another currently available package to miss its deadline. This allows us to account for more than
+just distance when determining the order of deliveries.
+
+We chose this approach because simply selecting the closest package would not necessarily allow us 
+to meet the delivery time constraints. However, our priority system is a heuristic and does not 
+guarantee the shortest possible route or that every deadline will be met.
+
 
 How division of labor actually went:
 code...:
@@ -43,6 +58,24 @@ Package_pickup is O(buildings) + O(n^2) with n being requests in specific buildi
 Package_dropoff is O(n+1) with n being the number of packages needed to be dropped off
 
 Alex's function run time:
+window_is_open is O(1) because it only compares the current time against the package’s delivery window.
+
+Get_priority_rank is O(1) because it uses a dictionary lookup to assign a numerical rank based on the 
+package’s priority and whether it has a time constraint.
+
+Calculate_slack is O(1) because it performs a simple calculation to determine how much time remains
+before a package would miss its deadline.
+
+Select_carried_package is O(n^2) in the worst case, with n being the number of packages in the backpack.
+Although the priority queue takes O(n) to construct and O(log n) to remove an element, the function may
+compare each package against every other package to ensure that delivering one does not cause another to miss its deadline. 
+
+Select_time_window is o(n) in the worst case, with n being the number of remaining delivery requests, 
+since it compares packages to determine which shou;d be picked up first without interfering with other deadlines.
+
+Check_window_time is O(n+m) for completed delivery plans, with n being the number of delivery requests 
+and m being the number of stops in the plan.
+
 
 
 Challenges:
@@ -51,3 +84,7 @@ Team member time alignment for meetings and project collaboration outside of cla
 Different understandings of code by every member, Adriana Had learned how dictionaries
 Work while Spencer knew how Classes work, However even after explination from each member
 they still don't understand well how the other's code works, aside from a simple explination.
+
+One of the main technical challenges we encountered was combining each group member’s functions
+into a single solver. Since the graph traversal, package priority, and pick up and dropoff functions
+were developed separately, we needed to make sure that they could communicate and use the same information
